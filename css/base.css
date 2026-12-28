@@ -1,0 +1,105 @@
+/* Everything all pages share: the font, the colours and the plain elements */
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("../fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* Colours and measures */
+:root {
+  --ink: #15212e;
+  --pick: #fff; /* what is chosen, and the countries visited */
+  --sun: #f4bd3a; /* the plane, the patch and PostalPrint */
+  --soft: #55626f;
+  --edge: clamp(1.25rem, 5vw, 4rem); /* the space at the sides */
+}
+
+/* Plain elements */
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #fff;
+  color: var(--ink);
+  font:
+    400 1.125rem/1.6 "Schibsted Grotesk",
+    system-ui,
+    sans-serif;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* The page stops at its own top and bottom. If a browser still gives way, the colour behind it matches */
+html {
+  overscroll-behavior-y: none;
+  background: var(--behind, #fff);
+}
+
+/* For screen readers only */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Small line drawings beside a text */
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+a:hover > .icon {
+  transform: translateY(-2px) rotate(-8deg);
+}
+
+/* Going from one page to another: the pages fade, but the menu stands still. Its white mark is moved by menu.js */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(menu) {
+  display: none;
+}
+::view-transition-new(menu) {
+  animation: none;
+}

@@ -1,0 +1,85 @@
+/* Projects: two and two, each in its own colour, all pictures in the same shape */
+
+.wide header {
+  position: fixed;
+  inset: 0 0 auto;
+}
+.wide footer {
+  margin: 0;
+}
+.grid {
+  display: grid;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--edge);
+  color: #fff;
+  view-timeline: --card;
+}
+.card:first-child {
+  padding-top: 6.5rem;
+}
+
+/* The colours */
+.maerker {
+  background: #2d5a3a;
+}
+.stopscrolling {
+  background: #7f1512;
+}
+.crowdcontrol {
+  background: #15607a;
+}
+.postalprint {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+/* The picture and the text */
+.photo {
+  position: relative;
+  display: block;
+  margin-bottom: 2.25rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.photo img {
+  border-radius: 12px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.28);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card:hover .photo img {
+  transform: translateY(-6px) rotate(-1deg);
+}
+.card h2 {
+  font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.card p {
+  max-width: 32em;
+  font-size: clamp(1.05rem, 1.5vw, 1.15rem);
+}
+.card .meta {
+  margin: 0.4rem 0 0.9rem;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.card .meta ~ p + p {
+  margin-top: 0.6rem;
+}
+
+/* Two beside each other */
+@media (min-width: 44rem) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card:nth-child(2) {
+    padding-top: 6.5rem;
+  }
+}

@@ -1,0 +1,137 @@
+/* The four views on the front page, and the buttons that change them (views.js) */
+
+/* A view fills the window. Its photo is moved so that the ridge of the mountains stands just under the name.
+   Each place sets these:
+   --ridge  how far down the photo the ridge is
+   --under  how far below the name the ridge stands, in letters
+   --zoom   the size of the photo. It is never so small that it does not reach the top
+   --side   which part of the photo to show, from left to right
+   --sky    the colour behind the page */
+.view {
+  --line: calc(var(--foot) + (var(--under) + var(--more, 0.16)) * var(--size));
+  --tall: max(var(--high) * var(--zoom), var(--line) / var(--ridge));
+  --at: var(--side) calc(var(--line) - var(--ridge) * var(--tall)) / auto var(--tall) no-repeat;
+  position: absolute;
+  inset: 0;
+  background: var(--small) var(--at);
+  transition: opacity 0.7s;
+}
+
+/* The same view once more, in front of the name, but cut off along the ridge */
+.view.ridge {
+  -webkit-mask: var(--edge-of) var(--at);
+  mask: var(--edge-of) var(--at);
+}
+
+.view.away {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view {
+    transition: none;
+  }
+}
+
+/* Larger screens get the large photo */
+@media (min-width: 48.01rem) {
+  .view {
+    background-image: var(--photo);
+  }
+}
+
+.nuuk {
+  --photo: url("../pictures/steder/nuuk.webp");
+  --small: url("../pictures/steder/nuuk-lille.webp");
+  --edge-of: url("../pictures/steder/nuuk-kant.webp");
+  --ridge: 0.375;
+  --zoom: 1.15;
+  --side: 45%;
+  --under: 0.2;
+  --sky: #8bb3e8;
+}
+.victoria-falls {
+  --photo: url("../pictures/steder/victoria-falls.webp");
+  --small: url("../pictures/steder/victoria-falls-lille.webp");
+  --edge-of: url("../pictures/steder/victoria-falls-kant.webp");
+  --ridge: 0.54;
+  --zoom: 1;
+  --side: 30%;
+  --under: 0.34;
+  --sky: #529fd5;
+}
+.rio {
+  --photo: url("../pictures/steder/rio.webp");
+  --small: url("../pictures/steder/rio-lille.webp");
+  --edge-of: url("../pictures/steder/rio-kant.webp");
+  --ridge: 0.47;
+  --zoom: 1;
+  --side: 44%;
+  --under: 0.34;
+  --sky: #7a7c96;
+}
+.chile {
+  --photo: url("../pictures/steder/chile.webp");
+  --small: url("../pictures/steder/chile-lille.webp");
+  --edge-of: url("../pictures/steder/chile-kant.webp");
+  --ridge: 0.36;
+  --zoom: 1.22;
+  --side: 30%;
+  --under: 0.27;
+  --sky: #077fd2;
+}
+
+/* The buttons */
+.places {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+  padding: 0 0.4rem;
+}
+.places[hidden] {
+  display: none;
+}
+.places button {
+  position: relative;
+  padding: 0.35rem clamp(0.38rem, 1.7vw, 0.8rem);
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: rgb(255 255 255 / 0.8);
+  font-family: inherit;
+  font-size: clamp(0.76rem, 3.4vw, 0.92rem);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.42s;
+}
+.places button:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+.places [aria-pressed="true"],
+.places [aria-pressed="true"]:hover {
+  background: none;
+  color: var(--ink);
+}
+
+/* The white mark under the chosen button */
+.places i {
+  position: absolute;
+  border-radius: 99px;
+  background: var(--pick);
+}
+.places.sliding i {
+  transition: 0.42s cubic-bezier(0.3, 0.1, 0.2, 1);
+  transition-property: left, top, width, height;
+}
+@media (prefers-reduced-motion: reduce) {
+  .places.sliding i {
+    transition: none;
+  }
+}

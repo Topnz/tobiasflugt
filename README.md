@@ -1,0 +1,73 @@
+# tobiasflugt.dk
+
+My personal website: who I am, what I have built, and where I have been. See it at [tobiasflugt.dk](https://tobiasflugt.dk).
+
+It is plain HTML, CSS and JavaScript. There is no framework, no build step and nothing to install.
+
+## The pages
+
+| Page | What is on it |
+| --- | --- |
+| `index.html` | My name, rising from behind the mountains in four places I have been |
+| `portfolio.html` | Four projects, each with a small animated sticker |
+| `cv.html` | My CV as a tree that grows while you scroll |
+| `rejser.html` | A map of the countries I have visited, and a plane that flies from trip to trip |
+
+`about_me.html` only sends old links on to `rejser.html`.
+
+## The files
+
+```
+css/
+  base.css        font, colours and plain elements, used by all pages
+  menu.css        the menu at the top
+  footer.css      the footer with the drawings
+  front.css       front page: the name and the rocks
+  views.css       front page: the four views and their buttons
+  projects.css    the projects
+  stickers.css    the animated sticker on each project
+  cv.css          the tree
+  trips.css       the trips and their drawings
+  map.css         the map
+  flight.css      the plane and the play button
+
+js/
+  menu.js         slides the white mark from the page you came from
+  curves.js       the curves and loops both planes fly in
+  footer-plane.js the plane in the footer
+  views.js        changes the view on the front page
+  trips/
+    map.js        shows the name of the country you point at
+    route.js      plans the plane's route
+    flight.js     moves the plane while you scroll
+    tab.js        turns the plane in the browser tab
+    play.js       the button that plays the whole trip
+
+fonts/            Schibsted Grotesk and its licence
+icons/            the icon in the browser tab, one for each page
+pictures/         photos. steder/ is the front page, rejser/ is the trips
+```
+
+## Run it
+
+Start a small server in the folder and open <http://localhost:8000>:
+
+```
+python -m http.server
+```
+
+The pages also open straight from the disk, but then the name on the front page does not hide behind the mountains.
+
+## Change it
+
+- **Menu and footer** are written in all four pages, so change them in all four.
+- **A new view on the front page** needs three pictures in `pictures/steder/`: the photo, a small one (`-lille`) and the shape of the ridge (`-kant`). Then add a place in `views.css` and a button in `index.html`.
+- **A new trip** is a new `<section class="trip">` in `rejser.html`. The plane finds its own way there.
+
+Everything pushed to `main` is published by GitHub Pages.
+
+## Good to know
+
+- The pages work without JavaScript. The animations are extra.
+- If you have asked your device for less motion, the pages stand still.
+- There are no cookies and no tracking.

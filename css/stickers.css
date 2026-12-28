@@ -1,0 +1,226 @@
+/* The small sticker on each project. It shows what the project does */
+
+.sticker {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -1.5rem;
+  width: clamp(6rem, 11vw, 8.5rem);
+  filter: drop-shadow(0 0.4rem 0.8rem rgb(0 0 0 / 0.35));
+}
+
+/* Mærkeriet: a patch with stitches */
+.patch {
+  fill: var(--sun);
+  rotate: 10deg;
+}
+.patch .stitch {
+  fill: none;
+  stroke: #2d5a3a;
+  stroke-width: 3;
+  stroke-dasharray: 7 5.09;
+  transform-origin: center;
+}
+.patch text {
+  fill: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-anchor: middle;
+}
+.patch .small {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* StopScrolling: a padlock that closes */
+.lock {
+  fill: #fff;
+}
+.lock rect {
+  fill: #c4201c;
+}
+.lock path {
+  fill: none;
+  stroke: #c4201c;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.lock .hole {
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+/* CrowdControl: a tent that fills up. PostalPrint: a label that comes out of a printer */
+.crowd,
+.post {
+  width: 12.5rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+@property --people {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 4152;
+}
+.crowd span::after {
+  counter-reset: people var(--people);
+  content: counter(people) " af 4000";
+}
+.crowd span {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.crowd i {
+  display: block;
+  height: 0.5rem;
+  margin-top: 0.45rem;
+  border-radius: 9px;
+  background: #d5281f;
+  transform-origin: left;
+}
+
+.post {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: none;
+  border-top: 5px solid var(--ink);
+}
+.post div {
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: #fff;
+}
+
+/* Each sticker plays once when it comes into view, and again when you point at the project */
+@media (prefers-reduced-motion: no-preference) {
+  .stitch,
+  .shackle,
+  .crowd span::after,
+  .crowd i,
+  .post div {
+    animation: var(--play) 1.8s ease-out both;
+  }
+  .stitch {
+    --play: stitch;
+  }
+  .shackle {
+    --play: shut;
+  }
+  .crowd span::after {
+    --play: count;
+  }
+  .crowd i {
+    --play: fill;
+  }
+  .post div {
+    --play: print;
+  }
+  .card:hover .stitch {
+    --play: stitch2;
+  }
+  .card:hover .shackle {
+    --play: shut2;
+  }
+  .card:hover .crowd span::after {
+    --play: count2;
+  }
+  .card:hover .crowd i {
+    --play: fill2;
+  }
+  .card:hover .post div {
+    --play: print2;
+  }
+  @supports (animation-timeline: view()) {
+    .card:not(:first-child):not(:hover) :is(.stitch, .shackle, .crowd i, .post div),
+    .card:not(:first-child):not(:hover) .crowd span::after {
+      animation-timeline: --card;
+      animation-range: entry 20% entry 85%;
+    }
+    @media (min-width: 44rem) {
+      .card:nth-child(2):not(:hover) .shackle {
+        animation-timeline: auto;
+        animation-range: normal;
+      }
+    }
+  }
+}
+
+@keyframes stitch {
+  from {
+    transform: rotate(-200deg);
+  }
+}
+@keyframes shut {
+  0%,
+  45% {
+    transform: translateY(-13px);
+  }
+  65% {
+    transform: translateY(2px);
+  }
+  75% {
+    transform: none;
+  }
+}
+@keyframes count {
+  from {
+    --people: 2500;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0.63);
+    background: #2f9e5b;
+  }
+  75% {
+    background: #f08a00;
+  }
+}
+@keyframes print {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* The same again under other names. A browser only starts an animation over when its name changes */
+@keyframes stitch2 {
+  from {
+    transform: rotate(-200deg);
+  }
+}
+@keyframes shut2 {
+  0%,
+  45% {
+    transform: translateY(-13px);
+  }
+  65% {
+    transform: translateY(2px);
+  }
+  75% {
+    transform: none;
+  }
+}
+@keyframes count2 {
+  from {
+    --people: 2500;
+  }
+}
+@keyframes fill2 {
+  from {
+    transform: scaleX(0.63);
+    background: #2f9e5b;
+  }
+  75% {
+    background: #f08a00;
+  }
+}
+@keyframes print2 {
+  from {
+    transform: translateY(-100%);
+  }
+}

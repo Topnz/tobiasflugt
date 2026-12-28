@@ -1,0 +1,92 @@
+/* The map at the top of the travel page (map.js) */
+
+.map {
+  position: relative;
+  grid-column: 1 / -1;
+  padding: 6rem var(--edge) clamp(1.5rem, 4vw, 3rem);
+  color: #fff;
+  text-align: center;
+}
+.map svg {
+  display: block;
+  width: min(100%, 90rem, calc((100svh - 11rem) * 2.3));
+  min-width: min(100%, 38rem);
+  margin: 0 auto;
+}
+.map p {
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* The countries: not visited, visited, only changed planes, and the one you point at */
+#world {
+  fill: #22354a;
+  stroke: #6f8497;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+#world path {
+  transition: fill 0.15s;
+}
+.seen {
+  fill: var(--pick);
+  stroke: var(--ink);
+}
+.seen circle {
+  stroke-width: 0.8;
+}
+.via {
+  fill: #94a3b1;
+  stroke: var(--ink);
+}
+#world .on {
+  fill: #a9dcf2;
+}
+
+/* The name of the country you point at */
+.map .name {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 0.9rem));
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.4);
+}
+.map .name[hidden] {
+  display: none;
+}
+
+/* Phones also get a larger map of Europe */
+.map .europe {
+  margin-top: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+.europe use {
+  stroke-width: 0.6;
+}
+@media (min-width: 44rem) {
+  .map .europe {
+    display: none;
+  }
+}
+
+/* The countries light up one by one */
+@media (prefers-reduced-motion: no-preference) {
+  .seen > * {
+    animation: visit 0.5s calc(0.3s + var(--i) * 45ms) backwards;
+  }
+}
+@keyframes visit {
+  from {
+    fill: #22354a;
+  }
+}

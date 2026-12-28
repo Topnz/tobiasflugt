@@ -1,0 +1,109 @@
+/* The front page: Tobias on the rocks, looking at one of four places.
+   From the back: the view, the name, the view again from its ridge and down, and the rocks.
+   The name never moves. Each view is placed so that its ridge fits under it (views.css) */
+
+.front {
+  /* The rocks: how tall their photo is, and how far it is lifted from the bottom */
+  --window: max(100svh, 34rem);
+  --high: max(var(--window) - 2.5rem, 66.8vw);
+  --low: 10rem;
+  /* The name: the size of the letters, where it begins, and the line it stands on */
+  --size: min(21.5vw, var(--window) * 0.11);
+  --top: max(4.7rem, var(--window) * 0.4 - var(--size) * 2.5);
+  --foot: calc(var(--top) + var(--size) * 2.5);
+  --ground: rgb(255 255 255 / 0.85); /* the line in the footer */
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: clip;
+  background: #07090d;
+  color: #fff;
+}
+.front header {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+/* The rocks and the person, in front of everything. The photo ends in black, where the footer begins */
+.front::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      transparent calc(100% - max(6.5rem, var(--low) + 2.5rem)),
+      #07090d calc(100% - max(4rem, var(--low) + 0.1rem))
+    ),
+    url("../pictures/forgrund.webp") 0 calc(100% - var(--low)) / auto var(--high) no-repeat;
+  background-size:
+    cover,
+    auto var(--high);
+}
+
+/* The name: three lines on phones, one line on wide screens */
+.front h1 {
+  position: absolute;
+  inset: var(--top) 0 auto;
+  text-align: center;
+  font-size: var(--size);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.front h1 span {
+  display: block;
+}
+
+/* The name hides behind the mountains or the trees while the view changes, and comes up again in the same place */
+@media (prefers-reduced-motion: no-preference) {
+  .front h1 {
+    transition: transform 1.3s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .front h1.down {
+    transform: translateY(calc(var(--size) * var(--deep, 3) + var(--high) * 0.22));
+    visibility: hidden;
+    transition:
+      transform 0.55s cubic-bezier(0.6, 0, 0.9, 0.5),
+      visibility 0s 0.55s;
+  }
+}
+
+/* Wide screens */
+@media (min-aspect-ratio: 1/1) {
+  .front {
+    --high: max(var(--window) + 1rem, 66.8vw);
+    --low: 7rem;
+    --size: 10.6vw;
+    --more: 0;
+    --deep: 1.2;
+    --foot: calc(var(--window) * 0.42);
+    --top: calc(var(--foot) - var(--size) * 0.78);
+  }
+  .front h1 span {
+    display: inline;
+  }
+}
+@media (min-aspect-ratio: 9/5) {
+  .front {
+    --low: 3.5rem;
+  }
+}
+
+/* The footer lies on top of the rocks */
+.front footer {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: #fff;
+}
+.front .links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

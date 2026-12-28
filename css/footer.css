@@ -1,0 +1,81 @@
+/* The footer of every page: a drawing for each continent, a plane that flies over them, and three links */
+
+footer {
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  padding-bottom: 1rem;
+  overflow: clip;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+/* The drawings. They stand on one long line, the ground. Each page can choose its colour with --ground */
+.land {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: clamp(1rem, 3.4vw, 3.25rem);
+  padding-top: 5.25rem;
+}
+.scene {
+  display: block;
+  width: calc(var(--w, 182) * min(1px, 0.26vw));
+  overflow: visible;
+  fill: none;
+  stroke: var(--ground, #9aa7b2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene.far-off {
+  display: none;
+} /* phones show Antarctica, Europe and Africa */
+@media (min-width: 44rem) {
+  .scene.far-off {
+    display: block;
+  }
+}
+
+/* The plane. It hangs still until footer-plane.js gives it a route */
+.land .lander {
+  position: absolute;
+  bottom: 3.25rem;
+  left: calc(50% + 9rem);
+  width: 1.75rem;
+  fill: var(--sun);
+  stroke: none;
+}
+.flying .lander {
+  top: 0;
+  bottom: auto;
+  left: 0;
+  offset-rotate: auto;
+}
+
+/* The links */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  margin-top: 0.75rem;
+  padding-inline: var(--edge);
+}
+.links a {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4rem 0;
+  text-decoration: none;
+}
+.links a:hover {
+  color: var(--ink);
+}
+@media (max-width: 26rem) {
+  .links {
+    gap: 0 1rem;
+  }
+  .links .icon {
+    display: none;
+  }
+}

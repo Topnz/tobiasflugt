@@ -1,12 +1,27 @@
-/* The tree you can climb (js/tree/). The script puts these on <main>:
-   climb  always. The page is turned around: you start at the foot and scroll up, from the oldest to the newest
-   whole  you see the whole tree
-   close  you are at one limb, which has the class here */
+/* The tree you can go into (js/tree/). The script puts these on <main>:
+   climb    always. The page is turned around: a limb starts at the bottom, from the oldest to the newest
+   outside  you see the tree with all its leaves
+   inside   you see the three limbs
+   close    you are at one limb, which has the class here */
+
+/* The light inside the tree, in front of the sky */
+.forest::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, #28694f, #17483c 65%, #103530);
+  opacity: 0;
+  transition: opacity 0.7s 0.15s;
+}
+.leafy::after {
+  opacity: 1;
+}
 
 .climb {
   display: flex;
   flex-direction: column-reverse;
-  padding: 1.5rem 0 0;
+  padding: 0;
 }
 .climb .ask,
 .climb .foot {
@@ -21,6 +36,9 @@
   max-width: none;
   font-size: clamp(1.6rem, 10vw, 3.75rem);
 }
+.climb .foot {
+  padding-bottom: 1.25rem;
+}
 .climb .intro {
   margin-top: 0.75rem;
 }
@@ -30,7 +48,7 @@
 .climb + footer {
   margin-top: 0;
 }
-.climb.close .foot {
+.climb:not(.outside) .foot {
   position: absolute;
   height: 1px;
   overflow: hidden;
@@ -41,6 +59,54 @@
 .climb .stage {
   position: relative;
   overflow: clip;
+}
+.climb:not(.close) .stage {
+  margin-top: calc(-3.1rem - 2 * clamp(0.75rem, 2vw, 1.25rem)); /* up behind the menu */
+}
+.climb.close .ask {
+  padding-top: 1.5rem;
+}
+.climb.inside .ask {
+  display: none;
+}
+.climb.outside .ask {
+  order: -1;
+  margin-top: 2.5rem;
+}
+
+/* The tree from outside. All of it is a link */
+.door {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  transform-origin: 50% 40%; /* the middle of the leaves */
+}
+.climb:not(.outside) .door {
+  top: 4.75rem;
+  bottom: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+.door canvas {
+  display: block;
+  transform-origin: 50% 97%;
+  transition: scale 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.door:hover canvas {
+  scale: 1.025;
+}
+.door:focus-visible {
+  outline-offset: -4px;
+  border-radius: 2rem;
+}
+.climb.inside.still .stage {
+  -webkit-mask: linear-gradient(#000 calc(100% - 5rem), transparent calc(100% - 1.5rem));
+  mask: linear-gradient(#000 calc(100% - 5rem), transparent calc(100% - 1.5rem));
+}
+.climb.outside .world {
+  opacity: 0;
 }
 .climb .world {
   position: absolute;
@@ -55,7 +121,7 @@
 
 /* The drawings */
 .wood,
-.crown {
+.loose {
   position: absolute;
   top: 0;
   left: 0;
@@ -70,19 +136,15 @@
   stroke: var(--leaf);
   stroke-linecap: round;
 }
-.wood .hill {
-  fill: #3f7a45;
-}
-.crown .shade {
-  fill: #1c5a48;
-  transition: fill 0.3s;
+.loose {
+  opacity: 0.38;
 }
 .climb .limb,
 .part,
 .loose {
   transition: opacity 0.6s;
 }
-.close .crown > *,
+.close .loose,
 .close .limb:not(.here),
 .close .part:not(.here) {
   opacity: 0;
@@ -115,16 +177,16 @@
     background 0.25s,
     color 0.25s;
 }
-.climb.whole h2 span {
+.climb.inside h2 span {
   translate: var(--middle) 0;
 }
-.whole h2 a::after {
+.inside h2 a::after {
   content: "";
   position: absolute;
   inset: -3rem auto -2rem var(--from);
   width: var(--wide);
 }
-.whole h2 a:hover span,
+.inside h2 a:hover span,
 .climb h2 a:focus-visible span {
   background: var(--pick);
   color: var(--ink);
@@ -138,6 +200,23 @@
 }
 .close h2 a {
   cursor: default;
+}
+
+/* The round marks are larger from afar, so you can see what they are */
+.climb .mark {
+  transition:
+    scale 0.9s cubic-bezier(0.6, 0, 0.3, 1),
+    background 0.25s,
+    stroke 0.25s,
+    rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.climb.inside .mark {
+  scale: 1.7;
+}
+@media (min-width: 48rem) {
+  .climb.inside .mark {
+    scale: 1.35;
+  }
 }
 
 /* The texts are too small to read from afar. Up close they come as you climb */
@@ -168,6 +247,7 @@
     0 6px 24px rgb(10 20 35 / 0.3),
     inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
+.branches [hidden],
 .branches[hidden] {
   display: none;
 }

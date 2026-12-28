@@ -34,13 +34,14 @@
     <script>slideMenu()</script>
   </header>
   <main class="page">
-    <!-- With the script the tree stands on top of this, and the page starts at the bottom -->
+    <!-- With the script the tree stands on top of this -->
     <div class="foot">
       <h1>Fra Minecraft til ingeniørstudie</h1>
-      <p class="intro">Mig i den korte udgave. <span class="how">Scroll op i træet, eller vælg en gren.</span></p>
+      <p class="intro">Mig i den korte udgave. <span class="how">Klik på træet for at gå ind i det.</span></p>
     </div>
-    <!-- The tree: three limbs, each with the oldest first. js/tree/ draws the wood and the leaves, and moves the camera -->
+    <!-- The tree: three limbs, each with the oldest first. js/tree/ hides them in a tree you can go into -->
     <div class="stage">
+      <a class="door" href="#grene" aria-label="Gå ind i træet" hidden><canvas></canvas></a>
       <div class="world">
         <section class="limb" id="uddannelse">
           <h2><a href="#uddannelse"><span>Uddannelse</span></a></h2>
@@ -151,7 +152,7 @@
       </div>
     </div>
     <div class="branches" role="group" aria-label="Vælg gren" hidden>
-      <a href="#">Hele træet</a>
+      <a href="#grene">Alle grene</a>
       <a href="#uddannelse">Uddannelse</a>
       <a href="#personligt">Personligt</a>
       <a href="#karriere">Karriere</a>
@@ -184,6 +185,7 @@
     </div>
   </footer>
   <script src="js/tree/draw.js"></script>
+  <script src="js/tree/outside.js"></script>
   <script src="js/tree/camera.js"></script>
   <i id="ready" hidden></i>
 </body>

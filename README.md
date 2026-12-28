@@ -10,7 +10,7 @@ It is plain HTML, CSS and JavaScript. There is no framework, no build step and n
 | --- | --- |
 | `index.html` | My name, rising from behind the mountains in four places I have been |
 | `portfolio.html` | Four projects, each with a small animated sticker |
-| `om-mig.html` | About me, as a tree with three limbs. You start at the foot and scroll up, and you can zoom in on a limb |
+| `om-mig.html` | About me, as a tree full of leaves. Click to go into it, and click a limb to read what is on it |
 | `rejser.html` | A map of the countries I have visited, and a plane that flies from trip to trip |
 
 `about_me.html` and `cv.html` only send old links on to `rejser.html` and `om-mig.html`.
@@ -27,7 +27,7 @@ css/
   projects.css    the projects
   stickers.css    the animated sticker on each project
   tree.css        the tree as a plain list, and how each thing on it looks
-  climb.css       the tree you can climb and zoom in on
+  climb.css       the tree from outside, from inside, and up close
   trips.css       the trips and their drawings
   map.css         the map
   flight.css      the plane and the play button
@@ -38,8 +38,9 @@ js/
   footer-plane.js the plane in the footer
   views.js        changes the view on the front page
   tree/
-    draw.js       places the limbs and draws the wood and the leaves
-    camera.js     zooms in and out, and starts at the foot of the tree
+    outside.js    draws the tree with all its leaves
+    draw.js       places the limbs inside it and draws the wood
+    camera.js     flies in, out and from limb to limb
   trips/
     map.js        shows the name of the country you point at
     route.js      plans the plane's route

@@ -1,4 +1,4 @@
-// Draws the tree around the three limbs in the page: the wood, a twig to each round mark, and the leaves.
+// Draws the inside of the tree around the three limbs in the page: the wood, a twig to each round mark, and the leaves.
 // The world is as large as when you stand close to a limb. camera.js makes it smaller to show the whole tree.
 // Nothing here is random: the tree looks the same every time.
 
@@ -6,13 +6,13 @@ const tree = {
   // Places the limbs in the world, draws everything, and tells the camera where things are
   draw(world, limbs, screen) {
     const wide = matchMedia('(min-width: 48rem)').matches;
-    const size = wide ? 1 : 0.55; // of wood and leaves
+    const size = wide ? 1 : 0.6; // of wood and leaves
     const edge = parseFloat(getComputedStyle(document.querySelector('.ask')).paddingLeft);
     const width = Math.min(screen - 2 * edge, 1088);
 
     for (const limb of limbs) limb.style.width = width + 'px';
     const signs = limbs.map(limb => limb.querySelector('h2 span').offsetWidth);
-    const apart = Math.max(wide ? 640 : 0, Math.max(...signs) + 14); // from one limb to the next
+    const apart = Math.max(wide ? 560 : 0, Math.max(...signs) + 14); // from one limb to the next
     const trunk = wide ? 440 : 300; // from the ground to the outer limbs
     const lift = wide ? 70 : 110; // the limb in the middle sits higher
 
@@ -68,7 +68,6 @@ const tree = {
 
     let front;
     let all = '';
-    let shade = '';
     let loose = '';
 
     limbs.forEach((limb, i) => {
@@ -92,13 +91,13 @@ const tree = {
         const t = n / 70;
         const u = 1 - t;
         const y = u ** 3 * c[0] + 3 * u * u * t * c[1] + 3 * u * t * t * c[2] + t ** 3 * c[3];
-        points.push({ x: middle + (x - middle) * (3 * u * t * t + t ** 3), y, w: size * (60 - 26 * t) });
+        points.push({ x: middle + (x - middle) * (3 * u * t * t + t ** 3), y, w: size * (66 - 18 * t) });
       }
       // The limb itself
       const steps = Math.ceil((start - tip) / 22);
       for (let n = 1; n <= steps; n++) {
         const y = start - ((start - tip) * n) / steps;
-        points.push({ x: at(y), y, w: size * (34 - 29 * (n / steps)) });
+        points.push({ x: at(y), y, w: size * (48 - 41 * (n / steps)) });
       }
       front += wood(points);
 
@@ -114,7 +113,7 @@ const tree = {
         const from = my + (wide ? 74 : 40);
         const near = mx - (way * box) / 2;
         const wx = at(from);
-        front += `<path class="twig" stroke-width="${wide ? 7 : 4}" d="M${round(wx)} ${round(from)}C${round(wx + way * 4)} ${round(from - (from - my) * 0.75)} ${round(near - way * (near - wx) * way * 0.5)} ${round(my)} ${round(near)} ${round(my)}"/>`;
+        front += `<path class="twig" stroke-width="${wide ? 9 : 5}" d="M${round(wx)} ${round(from)}C${round(wx + way * 4)} ${round(from - (from - my) * 0.75)} ${round(near - way * (near - wx) * way * 0.5)} ${round(my)} ${round(near)} ${round(my)}"/>`;
         const bend = [wx + (near - wx) * 0.32, my + (from - my) * 0.2];
         front += leaf(bend[0], bend[1], way * chance(-12, 8), 40 * size);
         front += leaf(bend[0], bend[1], way * chance(28, 48), 32 * size);
@@ -126,36 +125,29 @@ const tree = {
         front += leaf(at(y), y, side * chance(38, 62), chance(24, 34) * size);
       for (const turn of [-52, -4, 46]) front += leaf(at(tip), tip + 4, turn, 44 * size);
 
-      // The crown: a round shape behind the limb, and loose leaves that are only there from afar
-      const cy = (top + bottom) / 2 - 40 * size;
-      const rx = apart * (wide ? 0.5 : 0.46);
-      const ry = height / 2 + 20 * size;
-      let blobs = `<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
-      for (let n = 0; n < 14; n++) {
-        const angle = (n / 14) * 2 * Math.PI + chance(-0.1, 0.1);
-        const r = apart * chance(0.17, 0.24);
-        blobs += `<circle cx="${round(x + Math.cos(angle) * rx * 0.86)}" cy="${round(cy + Math.sin(angle) * ry * 0.92)}" r="${round(r)}"/>`;
-      }
-      shade += `<g class="shade part">${blobs}</g>`;
       all += `<g class="part">${front}</g>`;
-      for (let n = 0; n < 130; n++) {
+
+      // Loose leaves around the limb, which are gone when you are close
+      const cy = (top + bottom) / 2;
+      const rx = apart * 0.62;
+      const ry = height / 2 + 60 * size;
+      for (let n = 0; n < 60; n++) {
         const angle = chance(0, 2 * Math.PI);
         const far = Math.sqrt(chance(0.04, 1.12));
         loose += leaf(x + Math.cos(angle) * rx * far, cy + Math.sin(angle) * ry * far, chance(-70, 70), chance(34, 62) * size);
       }
     });
 
-    // ---- The ground ----
-
-    const hill = `<path class="hill" d="M${middle - 520 * size} ${ground + 30 * size}Q${middle} ${ground - 46 * size} ${middle + 520 * size} ${ground + 30 * size}Q${middle} ${ground + 62 * size} ${middle - 520 * size} ${ground + 30 * size}Z"/>`;
-
-    world.querySelectorAll('.crown, .wood').forEach(old => old.remove());
+    world.querySelectorAll('.loose, .wood').forEach(old => old.remove());
     world.insertAdjacentHTML(
       'afterbegin',
-      `<svg class="crown" width="1" height="1" aria-hidden="true"><g>${shade}</g><g class="loose">${loose}</g></svg>` +
-        `<svg class="wood" width="1" height="1" aria-hidden="true">${all}${hill}</svg>`,
+      `<svg class="loose" width="1" height="1" aria-hidden="true">${loose}</svg>` +
+        `<svg class="wood" width="1" height="1" aria-hidden="true">${all}</svg>`,
     );
 
-    return { places, wide, middle, ground, across: 3 * apart, high: ground + 50 * size };
+    // What you should see of it from inside: from the tips to where the limbs come together
+    const top = Math.min(...places.map(place => place.top)) - 90 * size;
+    const letters = parseFloat(getComputedStyle(limbs[0].querySelector('h2')).fontSize);
+    return { places, wide, middle, top, bottom: ground - trunk * 0.3, across: 3 * apart, letters };
   },
 };

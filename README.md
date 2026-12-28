@@ -10,10 +10,10 @@ It is plain HTML, CSS and JavaScript. There is no framework, no build step and n
 | --- | --- |
 | `index.html` | My name, rising from behind the mountains in four places I have been |
 | `portfolio.html` | Four projects, each with a small animated sticker |
-| `cv.html` | My CV as a tree that grows while you scroll |
+| `om-mig.html` | About me, as a tree that grows while you scroll |
 | `rejser.html` | A map of the countries I have visited, and a plane that flies from trip to trip |
 
-`about_me.html` only sends old links on to `rejser.html`.
+`about_me.html` and `cv.html` only send old links on to `rejser.html` and `om-mig.html`.
 
 ## The files
 

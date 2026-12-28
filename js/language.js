@@ -46,22 +46,27 @@ if (language === 'en') {
 
 // The button on the front page. It is there twice, in the corner and in the footer, and front.css shows one of them
 function languageButton() {
-  const rows = [...document.querySelectorAll('.languages')];
-  const buttons = rows.flatMap(row => [...row.children]);
+  const buttons = document.querySelectorAll('.languages');
   const show = () => {
-    for (const button of buttons) button.setAttribute('aria-pressed', button.lang === language);
+    for (const button of buttons) {
+      // For screen readers it says what it does, in the language it changes to
+      button.lang = language === 'en' ? 'da' : 'en';
+      button.setAttribute('aria-label', language === 'en' ? 'Skift til dansk' : 'Switch to English');
+      button.children[0].classList.toggle('chosen', language === 'da');
+      button.children[1].classList.toggle('chosen', language === 'en');
+    }
   };
-  for (const row of rows) row.hidden = false; // it does nothing without this script
-  for (const button of buttons)
+  for (const button of buttons) {
+    button.hidden = false; // it does nothing without this script
     button.addEventListener('click', () => {
-      if (button.lang === language) return;
-      language = button.lang;
+      language = language === 'en' ? 'da' : 'en';
       try {
         localStorage.setItem('language', language);
       } catch {}
       translate();
       show();
     });
+  }
   show();
 }
 

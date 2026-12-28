@@ -27,12 +27,19 @@
   inset: 0 0 auto;
 }
 
-/* Danish or English: in the corner, but on phones beside the links at the bottom */
+/* Danish or English: in the corner, but on phones beside the links at the bottom. All of it is one button */
 .languages {
   display: flex;
   padding: 0.2rem;
+  border: 0;
   border-radius: 99px;
   background: rgb(21 33 46 / 0.78);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
   pointer-events: auto;
 }
 .languages[hidden],
@@ -42,24 +49,18 @@ header .languages {
 .links .languages {
   background: rgb(255 255 255 / 0.12);
 }
-.languages button {
+.languages span {
   min-width: 2.2rem;
   padding: 0.3rem 0.45rem;
-  border: 0;
   border-radius: 99px;
-  background: none;
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.3;
-  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
-.languages button:hover {
+.languages:hover span:not(.chosen) {
   background: rgb(255 255 255 / 0.16);
 }
-.languages [aria-pressed="true"],
-.languages [aria-pressed="true"]:hover {
+.languages .chosen {
   background: var(--pick);
   color: var(--ink);
 }

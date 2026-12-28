@@ -13,15 +13,15 @@
   <link rel="icon" type="image/svg+xml" href="icons/forside.svg?4">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?10">
-  <link rel="stylesheet" href="css/menu.css?10">
-  <link rel="stylesheet" href="css/footer.css?10">
-  <link rel="stylesheet" href="css/front.css?10">
-  <link rel="stylesheet" href="css/views.css?10">
-  <script src="js/english.js?10"></script>
-  <script src="js/language.js?10"></script>
-  <script src="js/menu.js?10"></script>
-  <script src="js/swipe.js?10" defer></script>
+  <link rel="stylesheet" href="css/base.css?11">
+  <link rel="stylesheet" href="css/menu.css?11">
+  <link rel="stylesheet" href="css/footer.css?11">
+  <link rel="stylesheet" href="css/front.css?11">
+  <link rel="stylesheet" href="css/views.css?11">
+  <script src="js/english.js?11"></script>
+  <script src="js/language.js?11"></script>
+  <script src="js/menu.js?11"></script>
+  <script src="js/swipe.js?11" defer></script>
 </head>
 <body class="front">
   <header>
@@ -32,10 +32,7 @@
       <a href="rejser.html">Rejser</a>
     </nav>
     <!-- All of the site in Danish or English (js/language.js). Phones have the same button in the footer -->
-    <div class="languages" role="group" aria-label="Sprog / Language" hidden>
-      <button type="button" lang="da" aria-label="Dansk">DK</button>
-      <button type="button" lang="en" aria-label="English">EN</button>
-    </div>
+    <button type="button" class="languages" lang="en" aria-label="Switch to English" hidden><span>DK</span><span>EN</span></button>
     <script>translate(document.querySelector('nav')); slideMenu()</script>
   </header>
   <main>
@@ -58,13 +55,10 @@
       <a href="mailto:tobias@flugt.dk"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>Mail</a>
       <a href="https://github.com/Topnz"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>GitHub</a>
       <a href="https://www.facebook.com/tobias.flugt.1/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.500-3.500H14V7.500C14 6.500 14.500 6 15.500 6H17.500V3H15c-3 0-4.500 1.700-4.500 4.200V9.500H8V13h2.500v8z"/></svg>Facebook</a>
-      <div class="languages" role="group" aria-label="Sprog / Language" hidden>
-        <button type="button" lang="da" aria-label="Dansk">DK</button>
-        <button type="button" lang="en" aria-label="English">EN</button>
-      </div>
+      <button type="button" class="languages" lang="en" aria-label="Switch to English" hidden><span>DK</span><span>EN</span></button>
     </div>
   </footer>
   <script id="translated">translate(); languageButton()</script>
-  <script src="js/views.js?10"></script>
+  <script src="js/views.js?11"></script>
 </body>
 </html>

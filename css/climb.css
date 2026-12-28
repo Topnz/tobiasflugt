@@ -56,7 +56,36 @@
   margin-top: 2.5rem;
 }
 
-/* The clouds. Up close they are gone */
+/* The stars, when you are high up along a limb */
+.stars {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  fill: #eaf3ff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+.stars.out {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle {
+    animation: twinkle 4.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The clouds. Up close they are gone, and camera.js moves them on the way */
 .clouds {
   position: absolute;
   z-index: 1;
@@ -64,7 +93,7 @@
   left: 0;
   overflow: visible;
   pointer-events: none;
-  transition: opacity 0.6s;
+  transform-origin: 0 0;
 }
 .close .clouds {
   opacity: 0;
@@ -115,6 +144,11 @@
 }
 .climb.close .stage {
   --bottom: 0;
+}
+
+/* Only the ground is there until it starts to grow */
+.climb.seed .world {
+  visibility: hidden;
 }
 
 /* The drawing. Each stalk has its own green, and a thin edge that closes the joints between its pieces */
@@ -172,8 +206,14 @@
 .half {
   fill: rgb(10 50 40 / 0.2);
 }
-.wood .hill {
-  fill: #3f7a45;
+.turf {
+  fill: #5a9e4b;
+}
+.earth {
+  fill: #6b5138;
+}
+.rock {
+  fill: #8aa3a3;
 }
 
 /* The limbs take over from each other while the camera moves the fastest, so you hardly see it */
@@ -256,8 +296,7 @@
   transition:
     scale 0.9s cubic-bezier(0.6, 0, 0.3, 1),
     opacity 0.3s,
-    stroke 0.25s,
-    rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    stroke 0.25s; /* sway.js turns them */
 }
 .climb li:hover .mark {
   background: var(--pick);

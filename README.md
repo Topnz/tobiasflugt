@@ -39,6 +39,8 @@ js/
   views.js        changes the view on the front page
   tree/
     draw.js       draws the stalks, the leaves and the clouds
+    grow.js       makes it all grow when you open the page
+    sway.js       the wind
     camera.js     flies to a limb and back
   trips/
     map.js        shows the name of the country you point at

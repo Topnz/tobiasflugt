@@ -16,6 +16,8 @@
   const root = document.documentElement;
 
   const FLIGHT = 1150;
+  document.body.insertAdjacentHTML('beforeend', '<svg class="stars" aria-hidden="true"></svg>');
+  const stars = document.body.lastElementChild;
   const CLOUDS = 108; // how far down the clouds reach, on wide screens
   const TALLEST = 1200; // how much of a limb you see at most, from afar
   const ABOVE = 90; // free space over the tip when you are close
@@ -25,6 +27,9 @@
   let here = null; // the limb you are at, or null for the whole beanstalk
   let flights = [];
   let arriving;
+  let growing = [];
+  const wind = lessMotion.matches ? null : tree.sway(world);
+  let whole; // the last view of the whole beanstalk
 
   const placeOf = hash => limbs.find(limb => '#' + limb.id === hash) ?? null;
   const scrollToY = y => scrollTo({ top: y, behavior: 'instant' });
@@ -55,8 +60,11 @@
   function settle() {
     const now = view();
     stage.style.height = now.high + 'px';
+    stage.style.marginBottom = '';
     world.style.transform = css(now);
-    if (!here) {
+    if (here) tree.stars(stars, stage.clientWidth, now.high);
+    else {
+      whole = now;
       tree.clouds(clouds, stage.clientWidth, now.line);
       // What is above the clouds is gone, also for a mouse or a screen reader
       for (const mark of world.querySelectorAll('.mark')) mark.classList.toggle('hid', heightOf(mark, now) < now.line - 26);
@@ -78,25 +86,34 @@
   const slowly = t => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
   // From one view of the world to another. The point that stands still on the way does so all the time
-  function fly(a, b) {
+  function fly(a, b, withClouds) {
     const middle = { x: stage.clientWidth / 2, y: innerHeight / 2 - stage.getBoundingClientRect().top };
-    const steps = [];
+    const views = [];
     for (let n = 0; n <= 40; n++) {
       const e = slowly(n / 40);
       if (Math.abs(a.k - b.k) > 0.05) {
         const k = a.k * (b.k / a.k) ** e;
         const part = (k - a.k) / (b.k - a.k);
-        steps.push({ transform: css({ k, x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part }) });
+        views.push({ k, x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part });
       } else {
         // From limb to limb: a little back, over, and in again
         const k = b.k * (1 - 0.22 * Math.sin(Math.PI * e));
         const from = { x: (middle.x - a.x) / a.k, y: (middle.y - a.y) / a.k };
         const to = { x: (middle.x - b.x) / b.k, y: (middle.y - b.y) / b.k };
         const at = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
-        steps.push({ transform: css({ k, x: middle.x - at.x * k, y: middle.y - at.y * k }) });
+        views.push({ k, x: middle.x - at.x * k, y: middle.y - at.y * k });
       }
     }
-    return world.animate(steps, { duration: FLIGHT });
+    const flight = world.animate(views.map(view => ({ transform: css(view) })), { duration: FLIGHT });
+    if (!withClouds || !whole) return [flight];
+
+    // The clouds hang on to the beanstalk, so you fly in below them. The last of them fades, if the limb is short
+    const steps = views.map(({ k, x, y }, n) => {
+      const size = k / whole.k;
+      const left = here ? 40 - n : n; // how far it is from being close
+      return { transform: css({ k: size, x: x - whole.x * size, y: y - whole.y * size }), opacity: Math.min(1, left / 14) };
+    });
+    return [flight, clouds.animate(steps, { duration: FLIGHT })];
   }
 
   // ---- The texts come when you get to them ----
@@ -124,6 +141,7 @@
     }
     for (const part of world.querySelectorAll('.part')) part.classList.toggle('here', limbs[part.dataset.limb] === here);
 
+    stars.classList.toggle('out', !!here);
     bar.hidden = !here;
     for (const link of bar.children) {
       if (here && link.hash === '#' + here.id) link.setAttribute('aria-current', 'true');
@@ -135,6 +153,7 @@
     if (place === here) return;
     calmly &&= !lessMotion.matches;
     clearTimeout(arriving);
+    wind?.blow(!place);
 
     // Before: where is everything in the window? It may be in the middle of a flight
     const now = new DOMMatrix(getComputedStyle(world).transform);
@@ -142,6 +161,7 @@
     const hop = place && here; // from limb to limb
     const sky = document.body.getBoundingClientRect();
     flights.forEach(flight => flight.cancel());
+    growing.forEach(part => part.cancel());
 
     here = place;
     page.querySelectorAll('.seen').forEach(item => item.classList.remove('seen'));
@@ -154,9 +174,16 @@
     if (!calmly) return arrive();
 
     const moved = stageTop - stage.getBoundingClientRect().top;
-    flights = [fly({ k: now.a, x: now.e, y: now.f + moved }, end)];
+    flights = fly({ k: now.a, x: now.e, y: now.f + moved }, end, !hop);
     flights[0].onfinish = arrive;
     arriving = setTimeout(show, FLIGHT * 0.6);
+
+    // On the way out the stage goes on below its texts, down to the bottom of the window. Else it would cut the limb off
+    if (!here) {
+      const below = Math.max(0, innerHeight - stage.getBoundingClientRect().bottom);
+      stage.style.height = stage.offsetHeight + below + 'px';
+      stage.style.marginBottom = -below + 'px';
+    }
 
     // The sky follows, and what is around the beanstalk fades in
     const newSky = document.body.getBoundingClientRect();
@@ -172,6 +199,7 @@
   }
 
   function arrive() {
+    if (!here) settle();
     page.classList.add('still');
     show();
   }
@@ -207,6 +235,7 @@
   function draw() {
     const kept = root.scrollHeight - scrollY;
     flights.forEach(flight => flight.cancel());
+    growing.forEach(part => part.cancel());
     // Twice if the first time brought a scroll bar, which takes some of the width
     for (let width, n = 0; n < 2 && width !== stage.clientWidth; n++) {
       width = stage.clientWidth;
@@ -214,6 +243,7 @@
       mode();
       settle();
     }
+    wind?.look(map);
     arrive();
     if (here) scrollToY(root.scrollHeight - kept);
     drawnFor = sizesNow();
@@ -226,18 +256,22 @@
   draw();
   stand();
 
-  // The first time, the beanstalk shoots up from the ground
+  if (here) wind?.blow(false);
+
+  // The first time, it all grows up from the ground (grow.js). It waits for the font, because that may move things
   if (!here && !lessMotion.matches) {
-    const { high } = view();
-    const shoot = { duration: 1400, easing: 'cubic-bezier(0.25, 0.7, 0.3, 1)', fill: 'backwards' };
-    world.querySelector('.wood').animate(
-      { clipPath: [`inset(${map.bottom}px -9999px -200px -9999px)`, `inset(-200px -9999px -200px -9999px)`] },
-      shoot,
+    page.classList.add('seed');
+    const longEnough = new Promise(done => setTimeout(done, 700));
+    Promise.race([document.fonts.ready, longEnough]).then(() =>
+      requestAnimationFrame(() => {
+        check();
+        page.classList.remove('seed');
+        if (here) return;
+        const { k, y, line } = view();
+        growing = tree.grow(world, map, (line - 60 - y) / k);
+        setTimeout(() => wind.blow(!here), 2600);
+      }),
     );
-    for (const part of world.querySelectorAll('.mark, h2 span')) {
-      const up = (high - part.getBoundingClientRect().top + stage.getBoundingClientRect().top) / high;
-      part.animate({ scale: [0, 1.15, 1] }, { duration: 420, delay: 250 + Math.min(up, 1) * 650, easing: 'ease-out', fill: 'backwards', composite: 'replace' });
-    }
   }
 
   function check() {

@@ -8,6 +8,21 @@ footer {
   font-size: 0.95rem;
 }
 
+/* Behind it, on the pages that choose --sky and --soil: a sky that is lightest at the horizon, and dark ground below the line */
+.wide footer,
+.trips footer {
+  --ground: rgb(255 255 255 / 0.85);
+  --below: 4.1rem; /* from the line to the bottom */
+  background:
+    linear-gradient(var(--soil), var(--soil)) bottom / 100% var(--below) no-repeat,
+    linear-gradient(var(--sky)) top / 100% calc(100% - var(--below)) no-repeat;
+  color: #fff;
+}
+.wide .links a:hover,
+.trips .links a:hover {
+  color: #fff;
+}
+
 /* The drawings. They stand on one long line, the ground. Each page can choose its colour with --ground */
 .land {
   position: relative;

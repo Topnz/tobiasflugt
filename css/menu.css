@@ -24,9 +24,6 @@ nav {
   pointer-events: auto;
 }
 nav a {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
   padding: 0.5rem clamp(0.42rem, 2.5vw, 1.25rem);
   border-radius: 99px;
   color: #fff;
@@ -66,16 +63,6 @@ nav.moving [aria-current] {
 nav.moving .left {
   background: none;
   color: var(--ink);
-}
-
-/* The icons are hidden on phones */
-nav .icon {
-  display: none;
-}
-@media (min-width: 34rem) {
-  nav .icon {
-    display: block;
-  }
 }
 
 /* A thin line under the menu shows how far down the page you are */

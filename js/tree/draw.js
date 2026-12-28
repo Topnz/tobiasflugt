@@ -110,6 +110,7 @@ const tree = {
 
     const pieces = []; // of the three stalks where they wind around each other: { depth, svg }
     let limbsDrawn = '';
+    const sprouts = []; // how each limb grows (grow.js)
 
     limbs.forEach((limb, i) => {
       const { x, bottom, top } = places[i];
@@ -121,7 +122,7 @@ const tree = {
       const at = y => x + turned * sway * Math.min(1, (start - y) / 160) * Math.sin(((start - y) / wave) * Math.PI);
       const thick = y => size * (44 - 34 * ((start - y) / (start - tip)));
       const kind = `stalk s${i}`;
-      const group = svg => `<g class="part" data-limb="${i}">${svg}</g>`;
+      const group = (svg, kind, more = '') => `<g class="part ${kind}" data-limb="${i}" ${more}>${svg}</g>`;
 
       // From the ground, around the others, and out to the limb
       const low = [];
@@ -143,12 +144,26 @@ const tree = {
         const piece = steps.slice(n, n + PIECE + 1);
         const p = piece[Math.min(3, piece.length - 2)];
         const around = n > PIECE ? band(p, piece[piece.length - 1]) : '';
-        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + around) });
+        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + around, 'piece', `data-s="${n * 5 * size}"`) });
       }
 
       // The limb, with a thin stalk that winds around it: half of the way behind it, half in front
       const up = [];
       for (let y = start + 6; y > tip; y -= 14) up.push({ x: at(Math.min(y, start)), y, w: thick(Math.min(y, start)) });
+
+      // How far it is along the stalk to each point, all the way from the ground
+      const points = [];
+      for (const { x, y } of [...low, ...up]) {
+        const before = points[points.length - 1];
+        points.push({ x, y, s: before ? before.s + Math.hypot(x - before.x, y - before.y) : 0 });
+      }
+      const far = y => round((points.find(p => p.y <= y) ?? points[points.length - 1]).s);
+      const marks = [];
+      // Leaves and tendrils that know where they sit, and turn around that place
+      const leafAt = (y, turn, long, light) =>
+        `<g class="leaf" data-s="${far(y)}" data-way="${Math.sign(turn)}" style="transform-origin: ${round(at(y))}px ${round(y)}px">${leaf(at(y), y, turn, long, light)}</g>`;
+      const tendrilAt = (y, way, long) => tendril(at(y), y, way, long).replace('<path ', `<path pathLength="1" data-s="${far(y)}" `);
+
       const around = { behind: '', front: '' };
       let run = [];
       let side;
@@ -169,7 +184,8 @@ const tree = {
       const bands = rings.map((p, n) => (n % PIECE === 3 && rings[n + 3] ? band(p, rings[n + 3]) : '')).join('');
       const thin = place => `<path class="thin" stroke-width="${9 * size}" d="${around[place]}"/>`;
       const shine = up.filter((p, n) => n % 2 === 0).map(p => ({ x: p.x - p.w * 0.22, y: p.y }));
-      let svg = thin('behind') + stalk(up, kind) + bands + `<path class="shine" stroke-width="${4 * size}" d="${line(shine)}"/>` + thin('front');
+      const vine = thin('behind') + stalk(up, kind) + bands + `<path class="shine" stroke-width="${4 * size}" d="${line(shine)}"/>` + thin('front');
+      let svg = `<g class="vine">${vine}</g>`;
 
       // A stem to each thing on the limb. Its leaf is the round mark in the page (climb.css)
       const items = [...limb.querySelectorAll('li')];
@@ -183,35 +199,102 @@ const tree = {
         const tipY = top + item.offsetTop + parseFloat(style.top) + box - 3;
         const from = tipY + (wide ? 46 : 22);
         const wx = at(from);
-        svg += `<path class="stem" stroke-width="${wide ? 8 : 5}" d="M${round(wx)} ${round(from)}Q${round(wx + (tipX - wx) * 0.7)} ${round(from - 4)} ${round(tipX)} ${round(tipY)}"/>`;
+        marks.push(far(from));
+        svg += `<path class="stem" pathLength="1" data-s="${far(from)}" stroke-width="${wide ? 8 : 5}" d="M${round(wx)} ${round(from)}Q${round(wx + (tipX - wx) * 0.7)} ${round(from - 4)} ${round(tipX)} ${round(tipY)}"/>`;
 
         // Between the things: a leaf to the other side, and now and then a tendril
         const between = (last + from) / 2;
-        svg += leaf(at(from - 30 * size), from - 30 * size, -way * chance(52, 74), chance(50, 64) * size);
-        if (last - from > 90) svg += leaf(at(between), between, way * chance(50, 72), chance(38, 50) * size);
-        if ((n + i) % 2 === 0) svg += tendril(at(between + 34 * size), between + 34 * size, -way, chance(44, 56) * size);
+        svg += leafAt(from - 30 * size, -way * chance(52, 74), chance(50, 64) * size);
+        if (last - from > 90) svg += leafAt(between, way * chance(50, 72), chance(38, 50) * size);
+        if ((n + i) % 2 === 0) svg += tendrilAt(between + 34 * size, -way, chance(44, 56) * size);
         last = from;
       });
 
       // The tip
-      svg += tendril(at(tip + 50 * size), tip + 50 * size, -turned, 58 * size);
-      svg += leaf(at(tip), tip + 6, -46, 46 * size, false) + leaf(at(tip), tip + 6, 44, 52 * size, true) + leaf(at(tip), tip + 6, -3, 40 * size, true);
-      limbsDrawn += group(svg);
+      svg += tendrilAt(tip + 50 * size, -turned, 58 * size);
+      const bud = leaf(at(tip), tip + 6, -46, 46 * size, false) + leaf(at(tip), tip + 6, 44, 52 * size, true) + leaf(at(tip), tip + 6, -3, 40 * size, true);
+      const end = points[points.length - 1];
+      svg += `<g class="bud" style="transform-origin: ${round(end.x)}px ${round(end.y)}px">${bud}</g>`;
+      limbsDrawn += group(svg, 'upper', `style="transform-origin: ${x}px ${start}px"`);
+      limb.style.transformOrigin = `${axis}px ${start - top}px`;
+      sprouts.push({ points, start: far(start), marks });
     });
 
     pieces.sort((a, b) => a.depth - b.depth);
-    const g = ground;
-    const far = 460 * size;
-    const hill = `<path class="hill" d="M${middle - far} ${g + 34 * size}Q${middle} ${g - 44 * size} ${middle + far} ${g + 34 * size}Q${middle} ${g + 62 * size} ${middle - far} ${g + 34 * size}Z"/>`;
+
+    // ---- The ground: a few large shapes with straight edges, and one half of each in the shade ----
+
+    const far = 430 * size;
+    const shape = (kind, points) => `<path class="${kind}" d="M${points.map(([x, y]) => `${round(x)} ${round(y)}`).join('L')}Z"/>`;
+    const on = (x, y) => [middle + x * far, ground + y * size]; // x from -1 to 1
+    const top = [[-1, 30], [-0.62, 13], [-0.24, 3], [0.2, 0], [0.6, 11], [1, 30]];
+    // Both edges below are uneven, from the right to the left: where the grass ends, and where the earth ends
+    const turf = [[0.9, 45], [0.76, 35], [0.62, 52], [0.45, 38], [0.27, 56], [0.1, 40], [-0.08, 54], [-0.26, 38], [-0.44, 55], [-0.6, 37], [-0.77, 50], [-0.9, 38]];
+    const earth = [[0.84, 58], [0.66, 66], [0.55, 84], [0.4, 74], [0.24, 104], [0.1, 86], [-0.06, 112], [-0.2, 88], [-0.36, 98], [-0.5, 74], [-0.66, 80], [-0.84, 54]];
+    const hill =
+      `<g class="hill" style="transform-origin: ${middle}px ${ground + 34 * size}px">` +
+      shape('earth', [[-0.94, 32], [0.94, 32], ...earth].map(p => on(...p))) +
+      shape('half', [[0.1, 32], [0.94, 32], ...earth.slice(0, 7)].map(p => on(...p))) +
+      shape('turf', [...top, ...turf].map(p => on(...p))) +
+      shape('half', [[0.2, 0], [0.6, 11], [1, 30], ...turf.slice(0, 6)].map(p => on(...p))) +
+      '</g>';
+    const surface = x => {
+      const n = top.findIndex(p => p[0] >= x);
+      const [a, b] = [top[n - 1], top[n]];
+      return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]);
+    };
+
+    // Something that stands on the ground, and sways that much
+    function plant(kind, x, much, svg) {
+      const [px, py] = on(x, surface(x) + 8);
+      return `<g class="tuft ${kind}" data-x="${round(px)}" data-much="${much}" data-far="${Math.abs(x)}" style="transform-origin: ${round(px)}px ${round(py)}px">${svg((dx, dy) => [px + dx * size, py + dy * size])}</g>`;
+    }
+    // Three blades: { lean to the side, height }
+    const grass = (x, tall, kind = 'green') =>
+      plant('grass', x, 4, at =>
+        [[-26, 0.68, -9], [27, 0.6, 9], [3, 1, 0]]
+          .map(([lean, part, foot]) => {
+            const tip = at(foot + lean, -tall * part);
+            return shape(kind, [at(foot - 8, 0), tip, at(foot + 8, 0)]) + shape('half', [at(foot, 0), tip, at(foot + 8, 0)]);
+          })
+          .join(''),
+      );
+    const stone = (x, wide) =>
+      plant('stone', x, 0, at => {
+        const points = [[-1, 0], [-0.75, -0.6], [-0.1, -0.95], [0.6, -0.7], [1, 0]].map(([a, b]) => at(a * wide, b * wide));
+        return shape('rock', points) + shape('half', [points[2], points[3], points[4], at(0.15 * wide, 0)]);
+      });
+    const behind = grass(-0.3, 62) + grass(0.29, 58);
+    const before =
+      grass(-0.74, 36, 'light') + stone(-0.5, 25) + grass(-0.17, 34, 'light') +
+      grass(0.17, 38, 'light') + stone(0.56, 30) + grass(0.7, 40, 'light');
 
     world.querySelector('.wood')?.remove();
     world.insertAdjacentHTML(
       'afterbegin',
-      `<svg class="wood" width="1" height="1" aria-hidden="true">${pieces.map(piece => piece.svg).join('')}${hill}${limbsDrawn}</svg>`,
+      `<svg class="wood" width="1" height="1" aria-hidden="true">${behind}${pieces.map(piece => piece.svg).join('')}${hill}${before}${limbsDrawn}</svg>`,
     );
 
     const letters = parseFloat(getComputedStyle(limbs[0].querySelector('h2')).fontSize);
-    return { places, wide, middle, bottom: ground + 50 * size, trunk: trunk + 50 * size, across: 3 * apart, letters };
+    return { limbs, sprouts, places, wide, middle, bottom: ground + 116 * size, trunk: trunk + 116 * size, across: 3 * apart, letters };
+  },
+
+  // A few quiet stars high up along a limb: most at the top, and none in the lower half. Some of them twinkle
+  stars(svg, width, high) {
+    let seed = 11;
+    const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const reach = high * 0.55;
+    const many = Math.min(70, Math.round((width * reach) / 17000));
+    let dots = '';
+    for (let n = 0; n < many; n++) {
+      const down = chance() ** 1.6; // 0 is the top
+      const size = 0.7 + chance() ** 3 * 1.3;
+      const light = (0.35 + 0.5 * chance()) * (1 - down);
+      const twinkle = n % 3 ? '' : ` class="twinkle" style="animation-delay: ${(-9 * chance()).toFixed(1)}s"`;
+      dots += `<g opacity="${light.toFixed(2)}"><circle${twinkle} cx="${Math.round(chance() * width)}" cy="${Math.round(down * reach)}" r="${size.toFixed(1)}"/></g>`;
+    }
+    svg.style.height = Math.round(reach) + 'px';
+    svg.innerHTML = dots;
   },
 
   // The clouds that hide what is higher up. They cover everything from the top of the window down to the line

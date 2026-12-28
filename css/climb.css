@@ -106,7 +106,7 @@
   mask: linear-gradient(#000 calc(100% - 13rem), transparent calc(100% - 3rem));
 } /* the limb goes on down to the trunk */
 
-/* The drawing */
+/* The drawing. Each stalk has its own green, and a thin edge that closes the joints between its pieces */
 .wood {
   position: absolute;
   top: 0;
@@ -114,13 +114,22 @@
   overflow: visible;
   pointer-events: none;
 }
+.band {
+  fill: rgb(255 255 255 / 0.2);
+}
+.stalk {
+  stroke-width: 0.8;
+}
 .s0 {
+  stroke: #7db75c;
   fill: #7db75c;
 }
 .s1 {
+  stroke: #96c96f;
   fill: #96c96f;
 }
 .s2 {
+  stroke: #6aa851;
   fill: #6aa851;
 }
 .thin,

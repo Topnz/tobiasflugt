@@ -62,6 +62,32 @@ const tree = {
       return `<path class="${kind}" d="M${sides.map(side => side[0]).join('L')}L${back.join('L')}Z"/>`;
     }
 
+    // The same points, but equally far from each other
+    function even(points, gap) {
+      const result = [points[0]];
+      let left = gap;
+      for (let n = 1; n < points.length; n++) {
+        const [a, b] = [points[n - 1], points[n]];
+        const long = Math.hypot(b.x - a.x, b.y - a.y);
+        let at = left;
+        for (; at <= long; at += gap) {
+          const mix = key => a[key] + ((b[key] - a[key]) * at) / long;
+          result.push({ x: mix('x'), y: mix('y'), w: mix('w'), depth: mix('depth') });
+        }
+        left = at - long;
+      }
+      return result;
+    }
+
+    // A light band that goes aslant around the stalk at the point p, on its way to the point next
+    function band(p, next) {
+      const long = Math.hypot(next.x - p.x, next.y - p.y) || 1;
+      const [dx, dy] = [(next.x - p.x) / long, (next.y - p.y) / long]; // along the stalk
+      const r = p.w / 2;
+      const spot = (across, along) => `${round(p.x - dy * across * r + dx * along * r)} ${round(p.y + dx * across * r + dy * along * r)}`;
+      return `<path class="band" d="M${spot(-1, -0.62)}Q${spot(0.1, -0.5)} ${spot(1, 0.42)}L${spot(1, 0.8)}Q${spot(0, -0.08)} ${spot(-1, -0.24)}Z"/>`;
+    }
+
     // A bean leaf, with one half in the shade
     const leaf = (x, y, turn, long, light = chance() > 0.5) =>
       `<g transform="translate(${round(x)} ${round(y)}) rotate(${round(turn)}) scale(${round((long / 50) * 100) / 100})">` +
@@ -110,8 +136,15 @@ const tree = {
           depth: Math.cos(turn) * (1 - out) + (i === 1 ? 0.2 : 0),
         });
       }
-      for (let n = 0; n < 90; n += 6)
-        pieces.push({ depth: low[n + 3].depth, svg: group(stalk(low.slice(n, n + 8), kind)) });
+      // In pieces, so each can lie over or under the others, and with a band around each piece
+      const PIECE = 6;
+      const steps = even(low, 5 * size);
+      for (let n = 0; n < steps.length - 1; n += PIECE) {
+        const piece = steps.slice(n, n + PIECE + 1);
+        const p = piece[Math.min(3, piece.length - 2)];
+        const around = n > PIECE ? band(p, piece[piece.length - 1]) : '';
+        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + around) });
+      }
 
       // The limb, with a thin stalk that winds around it: half of the way behind it, half in front
       const up = [];
@@ -132,9 +165,11 @@ const tree = {
         side = now;
       }
       if (run.length > 1) around[side] += line(run);
+      const rings = even(up.map(p => ({ ...p, depth: 0 })), 5 * size);
+      const bands = rings.map((p, n) => (n % PIECE === 3 && rings[n + 3] ? band(p, rings[n + 3]) : '')).join('');
       const thin = place => `<path class="thin" stroke-width="${9 * size}" d="${around[place]}"/>`;
       const shine = up.filter((p, n) => n % 2 === 0).map(p => ({ x: p.x - p.w * 0.22, y: p.y }));
-      let svg = thin('behind') + stalk(up, kind) + `<path class="shine" stroke-width="${4 * size}" d="${line(shine)}"/>` + thin('front');
+      let svg = thin('behind') + stalk(up, kind) + bands + `<path class="shine" stroke-width="${4 * size}" d="${line(shine)}"/>` + thin('front');
 
       // A stem to each thing on the limb. Its leaf is the round mark in the page (climb.css)
       const items = [...limb.querySelectorAll('li')];

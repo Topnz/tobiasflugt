@@ -9,7 +9,8 @@
   padding: 0;
 }
 .climb .ask,
-.climb .foot {
+.climb .foot,
+.climb .left-behind {
   margin: 0;
   padding-inline: var(--edge);
   text-align: center;
@@ -21,8 +22,26 @@
   max-width: none;
   font-size: clamp(1.6rem, 10vw, 3.75rem);
 }
-.climb .foot {
-  padding-block: clamp(0.9rem, 2.4vh, 1.75rem) 1.25rem;
+.climb .foot,
+.climb .left-behind {
+  position: relative;
+  z-index: 2;
+  padding-block: 0.5rem 0.75rem;
+}
+.climb .left-behind {
+  position: absolute;
+  transform-origin: 0 0;
+}
+/* The heading lies on the trunk, with an edge around the letters */
+.climb h1,
+.climb .intro {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.2em #1c4a46;
+  stroke-linejoin: round;
+}
+.climb .intro {
+  font-weight: 600;
+  -webkit-text-stroke-width: 0.45em;
 }
 .climb .intro {
   margin-top: 0.75rem;

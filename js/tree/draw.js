@@ -4,8 +4,9 @@
 // Nothing here is random: the beanstalk looks the same every time.
 
 const tree = {
-  // Places the limbs in the world, draws everything, and tells the camera where things are
-  draw(world, limbs, screen) {
+  // Places the limbs in the world, draws everything, and tells the camera where things are.
+  // longer() gets the measures, and says how much longer the trunk must be to make room for the heading on it
+  draw(world, limbs, screen, longer) {
     const wide = matchMedia('(min-width: 48rem)').matches;
     const size = wide ? 1 : 0.62; // of stalks and leaves
     const edge = parseFloat(getComputedStyle(document.querySelector('.ask')).paddingLeft);
@@ -22,7 +23,10 @@ const tree = {
 
     const heights = limbs.map(limb => limb.offsetHeight);
     const high = Math.max(heights[0], heights[1] + lift, heights[2]) + 200;
-    const ground = high + trunk;
+    const letters = parseFloat(getComputedStyle(limbs[0].querySelector('h2')).fontSize);
+    const measures = { wide, trunk: trunk + 140 * size, across: 3 * apart, letters, island: 174 * size };
+    const fork = high + trunk; // here the ground would be without the heading
+    const ground = fork + longer(measures);
     const middle = 1.5 * apart;
 
     const places = limbs.map((limb, i) => {
@@ -126,14 +130,17 @@ const tree = {
 
       // From the ground, around the others, and out to the limb
       const low = [];
-      for (let n = 0; n <= 90; n++) {
-        const t = n / 90;
+      const foot = fork + 20 * size;
+      const below = (ground - fork) / (foot - start); // the longer trunk comes before t = 0
+      const many = Math.round(90 * (1 + below));
+      for (let n = 0; n <= many; n++) {
+        const t = -below + (n / many) * (1 + below);
         const turn = (i * 2 * Math.PI) / 3 + t * 2.6 * Math.PI;
         const out = soft(Math.max(0, (t - 0.42) / 0.58));
         low.push({
           x: (middle + 30 * size * Math.sin(turn)) * (1 - out) + x * out,
-          y: ground + 20 * size - (ground + 20 * size - start) * t,
-          w: size * (56 - 12 * t + 40 * Math.exp(-t * 22)),
+          y: foot - (foot - start) * t,
+          w: size * (56 - 12 * Math.max(t, 0) + 40 * Math.exp(-(t + below) * 22)),
           depth: Math.cos(turn) * (1 - out) + (i === 1 ? 0.2 : 0),
         });
       }
@@ -275,8 +282,7 @@ const tree = {
       `<svg class="wood" width="1" height="1" aria-hidden="true">${behind}${pieces.map(piece => piece.svg).join('')}${hill}${before}${limbsDrawn}</svg>`,
     );
 
-    const letters = parseFloat(getComputedStyle(limbs[0].querySelector('h2')).fontSize);
-    return { limbs, sprouts, places, wide, middle, bottom: ground + 116 * size, trunk: trunk + 116 * size, across: 3 * apart, letters };
+    return { limbs, sprouts, places, ...measures, middle, bottom: ground + 140 * size };
   },
 
   // A few quiet stars high up along a limb: most at the top, and none in the lower half. Some of them twinkle

@@ -36,22 +36,25 @@
 
   // ---- Where the camera is ----
 
+  // All of it in one window, but never so small that the signs are hard to read. The clouds take the rest
+  function afar({ wide, trunk, across, letters }) {
+    const line = wide ? CLOUDS : 92;
+    const room = Math.max(innerHeight - foot.offsetHeight - line, 200);
+    const fits = room / (TALLEST * (wide ? 1 : 0.9) + trunk);
+    return { line, room, k: Math.min((stage.clientWidth - 12) / across, Math.max(fits, 15 / letters), 0.62) };
+  }
+
   // k: how large, x and y: where the corner of the world is on the stage, high: the height of the stage
   function view() {
     const width = stage.clientWidth;
-    const tall = innerHeight;
     if (here) {
       const place = map.places[limbs.indexOf(here)];
       const x = map.wide ? (width - place.width) / 2 : parseFloat(getComputedStyle(ask).paddingLeft);
-      const high = ABOVE + place.height + Math.min(BELOW, tall * 0.32);
+      const high = ABOVE + place.height + Math.min(BELOW, innerHeight * 0.32);
       return { k: 1, x: x - place.left, y: ABOVE - place.top, high };
     }
-    // All of it in one window, but never so small that the signs are hard to read. The clouds take the rest
-    const line = map.wide ? CLOUDS : 92;
-    const room = Math.max(tall - foot.offsetHeight - line, 200);
-    const fits = room / (TALLEST * (map.wide ? 1 : 0.9) + map.trunk);
-    const k = Math.min((width - 12) / map.across, Math.max(fits, 15 / map.letters), 0.62);
-    const high = line + room;
+    const { k, line, room } = afar(map);
+    const high = line + room + foot.offsetHeight;
     return { k, x: width / 2 - map.middle * k, y: high - map.bottom * k, high, line };
   }
 
@@ -62,6 +65,10 @@
     stage.style.height = now.high + 'px';
     stage.style.marginBottom = '';
     world.style.transform = css(now);
+    // The heading lies on the trunk, right above the ground
+    const island = here ? 0 : map.island * now.k;
+    foot.style.marginTop = here ? '' : -foot.offsetHeight - island + 'px';
+    foot.style.marginBottom = here ? '' : island + 'px';
     if (here) tree.stars(stars, stage.clientWidth, now.high);
     else {
       whole = now;
@@ -155,6 +162,8 @@
     clearTimeout(arriving);
     wind?.blow(!place);
 
+    if (calmly && !here) leaveHeading();
+
     // Before: where is everything in the window? It may be in the middle of a flight
     const now = new DOMMatrix(getComputedStyle(world).transform);
     const stageTop = stage.getBoundingClientRect().top;
@@ -198,6 +207,19 @@
       flights.push(part.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT }));
   }
 
+  // A copy of the heading stays on the trunk while the camera leaves, and fades
+  function leaveHeading() {
+    const { a: k, e: x, f: y } = new DOMMatrix(getComputedStyle(world).transform);
+    const at = foot.getBoundingClientRect();
+    const from = stage.getBoundingClientRect();
+    const copy = foot.cloneNode(true);
+    copy.classList.replace('foot', 'left-behind');
+    copy.setAttribute('aria-hidden', 'true');
+    copy.style.cssText = `left: ${(at.left - from.left - x) / k}px; top: ${(at.top - from.top - y) / k}px; width: ${at.width}px; scale: ${1 / k}`;
+    world.append(copy);
+    copy.animate({ opacity: [getComputedStyle(foot).opacity, 0] }, { duration: 380, fill: 'forwards' }).onfinish = () => copy.remove();
+  }
+
   function arrive() {
     if (!here) settle();
     page.classList.add('still');
@@ -239,7 +261,8 @@
     // Twice if the first time brought a scroll bar, which takes some of the width
     for (let width, n = 0; n < 2 && width !== stage.clientWidth; n++) {
       width = stage.clientWidth;
-      map = tree.draw(world, limbs, width);
+      mode();
+      map = tree.draw(world, limbs, width, measures => foot.offsetHeight / afar(measures).k);
       mode();
       settle();
     }

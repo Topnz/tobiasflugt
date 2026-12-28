@@ -8,21 +8,24 @@ tree.sway = world => {
   let leafing = 0; // how much the leaves move, from 0 to 1
   let bending = 0; // how much the limbs move
   let goal = 0;
-  let last = 0;
+  let time = 0;
+  let painted = false; // the drawing is on the canvas (paint.js), so the SVG need not move
+  let only = null; // the limb you are at. The others cannot be seen
 
   // From about -1 to 1, and never quite the same twice
   const wind = (t, x) => {
     const at = t - x * 0.0011;
     return (Math.sin(at * 1.05) + 0.55 * Math.sin(at * 1.73 + 1.3) + 0.3 * Math.sin(at * 2.9 + 0.4)) / 1.6;
   };
-  const turn = (element, degrees) => (element.style.rotate = degrees.toFixed(3) + 'deg');
+  const turn = (element, degrees) => {
+    element.turned = degrees;
+    if (!painted || element.closest('.limb')) element.style.rotate = degrees.toFixed(3) + 'deg';
+  };
 
-  function blow(now) {
-    requestAnimationFrame(blow);
+  // Everything, some seconds later
+  function move(step) {
     if (!awake) return;
-    const t = now / 1000;
-    const step = Math.min(0.1, t - last);
-    last = t;
+    const t = (time += step);
     bending += (goal - bending) * (1 - Math.exp(-step * (goal ? 1.1 : 5)));
 
     leafing += (1 - leafing) * (1 - Math.exp(-step * 1.1));
@@ -34,6 +37,7 @@ tree.sway = world => {
       turn(sign, -degrees);
     }
     for (const leaf of leaves) {
+      if (only && leaf.limb !== only) continue;
       // The one you point at leans towards you
       const lean = leaf.item?.matches(':hover') ? leaf.lean : 0;
       leaf.now += (lean - leaf.now) * (1 - Math.exp(-step * 14));
@@ -45,7 +49,6 @@ tree.sway = world => {
   return {
     // Finds everything again, after it has been drawn
     look({ places }) {
-      const started = !!limbs;
       const uppers = [...world.querySelectorAll('.upper')];
       limbs = [...world.querySelectorAll('.limb')].map((limb, i) => ({
         limb,
@@ -53,7 +56,8 @@ tree.sway = world => {
         upper: uppers.find(upper => Number(upper.dataset.limb) === i),
         sign: limb.querySelector('h2 span'),
       }));
-      leaves = limbs.flatMap(({ limb, upper, x }) => [
+      leaves = limbs.flatMap(({ limb, upper, x }) =>
+        [
         ...[...limb.querySelectorAll('.mark')].map((element, n) => ({
           element,
           x: x + n * 900,
@@ -64,10 +68,19 @@ tree.sway = world => {
         ...[...upper.querySelectorAll('.leaf')].map((element, n) => ({ element, x: x + n * 640, much: 5 })),
         ...[...world.querySelectorAll(`.sprout[data-limb="${upper.dataset.limb}"] .leaf`)].map((element, n) => ({ element, x: x + n * 410, much: 4 })),
         { element: upper.querySelector('.bud'), x: x - 500, much: 4 },
-      ]);
+        ].map(leaf => ({ ...leaf, limb })),
+      );
       for (const leaf of leaves) leaf.now = 0;
       grass = [...world.querySelectorAll('.tuft')].map(element => ({ element, x: Number(element.dataset.x), much: Number(element.dataset.much) }));
-      if (!started) requestAnimationFrame(blow);
+    },
+    move,
+    // Is it on the canvas now? If not, the SVG gets the same turns
+    paint(now) {
+      painted = now;
+      if (!now) for (const { element } of [...leaves, ...grass, ...limbs.map(({ upper }) => ({ element: upper }))]) turn(element, element.turned ?? 0);
+    },
+    at(limb) {
+      only = limb;
     },
     // From now on it blows, and maybe the limbs move too
     blow(may) {

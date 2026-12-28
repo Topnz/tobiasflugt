@@ -5,14 +5,16 @@
 
 const tree = {
   // Places the limbs in the world, draws everything, and tells the camera where things are.
-  // roomFor() gets the measures, and says how much room the heading needs between the limbs and the ground
-  draw(world, limbs, screen, roomFor) {
+  // roomFor() gets the measures, and says how much room the heading needs between the limbs and the ground.
+  // skyOf() also gets where the drawing ends, and says how far up you can see from afar, below the clouds
+  draw(world, limbs, screen, roomFor, skyOf) {
     const wide = matchMedia('(min-width: 48rem)').matches;
     const size = wide ? 1 : 0.62; // of stalks and leaves
     const edge = parseFloat(getComputedStyle(document.querySelector('.ask')).paddingLeft);
     const width = Math.min(screen - 2 * edge, 1088);
 
     for (const limb of limbs) limb.style.width = width + 'px';
+    for (const mark of world.querySelectorAll('.mark')) mark.classList.remove('left');
     const signs = limbs.map(limb => limb.querySelector('h2 span').offsetWidth);
     const apart = Math.max(wide ? 620 : 0, Math.max(...signs) + 14); // from one limb to the next
     const trunk = wide ? 330 : 250; // from the ground to the outer limbs
@@ -33,6 +35,8 @@ const tree = {
     const underLimbs = root - (root - (high - 20)) * (0.42 + 0.58 * level) - archAt(level) + 23 * size;
     const ground = Math.max(fork, underLimbs + roomFor(measures));
     const middle = 1.5 * apart;
+    const sky = skyOf(measures, ground + 140 * size);
+    const tops = new Map(); // how high up each large leaf reaches from afar, on phones
 
     const places = limbs.map((limb, i) => {
       const x = middle + (i - 1) * apart;
@@ -122,7 +126,8 @@ const tree = {
     const sprouts = []; // how each limb grows (grow.js)
 
     limbs.forEach((limb, i) => {
-      const { x, bottom, top } = places[i];
+      const place = places[i];
+      const { x, bottom, top } = place;
       const start = bottom - 20; // from here the limb goes up, and below it comes from the ground
       const tip = top - 56 * size;
       const sway = wide ? 24 : 7;
@@ -244,6 +249,7 @@ const tree = {
       // A stem to each thing on the limb. Its leaf is the round mark in the page (climb.css)
       const items = [...limb.querySelectorAll('li')];
       let last = start - 20;
+      let near = ''; // on phones this is only seen up close
       items.forEach((item, n) => {
         const style = getComputedStyle(item.querySelector('.mark'));
         const box = parseFloat(style.width);
@@ -253,16 +259,52 @@ const tree = {
         const tipY = top + item.offsetTop + parseFloat(style.top) + box - 3;
         const from = tipY + (wide ? 46 : 22);
         const wx = at(from);
-        marks.push(far(from));
-        svg += `<path class="stem" pathLength="1" data-s="${far(from)}" stroke-width="${wide ? 8 : 5}" d="M${round(wx)} ${round(from)}Q${round(wx + (tipX - wx) * 0.7)} ${round(from - 4)} ${round(tipX)} ${round(tipY)}"/>`;
+        if (wide) marks.push(far(from));
+        near += `<path class="stem" pathLength="1" data-s="${far(from)}" stroke-width="${wide ? 8 : 5}" d="M${round(wx)} ${round(from)}Q${round(wx + (tipX - wx) * 0.7)} ${round(from - 4)} ${round(tipX)} ${round(tipY)}"/>`;
 
         // Between the things: a leaf to the other side, and now and then a tendril
         const between = (last + from) / 2;
-        svg += leafAt(from - 30 * size, -way * chance(52, 74), chance(50, 64) * size);
-        if (last - from > 90) svg += leafAt(between, way * chance(50, 72), chance(38, 50) * size);
-        if ((n + i) % 2 === 0) svg += tendrilAt(between + 34 * size, -way, chance(44, 56) * size);
+        near += leafAt(from - 30 * size, -way * chance(52, 74), chance(50, 64) * size);
+        if (last - from > 90) near += leafAt(between, way * chance(50, 72), chance(38, 50) * size);
+        if ((n + i) % 2 === 0) near += tendrilAt(between + 34 * size, -way, chance(44, 56) * size);
         last = from;
       });
+      svg += wide ? near : `<g class="near">${near}</g><g class="afar">${fromAfar(items)}</g>`;
+
+      // On phones there is only room for texts on one side, but from afar you do not see the texts.
+      // So there the large leaves sit closer together and to both sides, and slide into place on the way in
+      function fromAfar(items) {
+        const styles = items.map(item => getComputedStyle(item.querySelector('.mark')));
+        const box = parseFloat(styles[0].width);
+        const lowest = start - limb.querySelector('h2').offsetHeight - 34;
+        const highest = sky + box * 1.5 + 40;
+        const gap = Math.max((lowest - highest) / (items.length - 1), box * 0.8);
+        const big = Math.min(1.6, (gap * 2) / (box * 1.12), (apart / 2 - 12) / box);
+        const reach = Math.max(8, Math.min(24, apart / 2 - box * big - 3));
+        let svg = '';
+        items.forEach((item, n) => {
+          const mark = item.querySelector('.mark');
+          const way = (n + i) % 2 ? -1 : 1;
+          const y = lowest - n * gap;
+          const from = y + 20;
+          const tipX = at(from) + way * reach;
+          const corner = place.left + parseFloat(styles[n].left) + (way < 0 ? box : 0);
+          mark.classList.toggle('left', way < 0);
+          mark.style.setProperty('--x', round(tipX - corner) + 'px');
+          mark.style.setProperty('--y', round(y - (top + item.offsetTop + parseFloat(styles[n].top) + box)) + 'px');
+          mark.style.setProperty('--big', round(big * 10) / 10);
+          tops.set(mark, y - box * big);
+          marks.push(far(from));
+
+          // Its stem, a leaf on the other side, and leaves and tendrils in between
+          svg += `<path class="stem" pathLength="1" data-s="${far(from)}" stroke-width="5" d="M${round(at(from))} ${round(from)}Q${round(at(from) + way * reach * 0.8)} ${round(from - 2)} ${round(tipX + way * 3)} ${round(y - 3)}"/>`;
+          svg += leafAt(from - gap * 0.12, -way * chance(56, 74), chance(66, 78) * size);
+          svg += leafAt(from - gap * 0.52, way * chance(48, 62), chance(48, 58) * size);
+          if (gap > box * 1.3) svg += leafAt(from - gap * 0.8, -way * chance(50, 66), chance(44, 54) * size);
+          if ((n + i) % 3 === 0) svg += tendrilAt(from - gap * 0.4, -way, chance(56, 66) * size);
+        });
+        return svg;
+      }
 
       // The tip
       svg += tendrilAt(tip + 50 * size, -turned, 58 * size);
@@ -329,7 +371,7 @@ const tree = {
       `<svg class="wood" width="1" height="1" aria-hidden="true">${behind}${pieces.map(piece => piece.svg).join('')}${hill}${before}${limbsDrawn}</svg>`,
     );
 
-    return { limbs, sprouts, places, ...measures, middle, bottom: ground + 140 * size };
+    return { limbs, sprouts, places, tops, ...measures, middle, bottom: ground + 140 * size };
   },
 
   // A few quiet stars high up along a limb: most at the top, and none in the lower half. Some of them twinkle

@@ -64,18 +64,45 @@
   display: none;
 }
 
-/* Phones also get a larger map of Europe */
-.map .europe {
-  margin-top: 1.5rem;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+/* Phones: the map goes from edge to edge, and two buttons move it between the world and Europe (map.js) */
+.views-of-map {
+  display: none;
 }
-.europe use {
-  stroke-width: 0.6;
-}
-@media (min-width: 44rem) {
-  .map .europe {
-    display: none;
+@media (max-width: 43.99rem) {
+  .map {
+    padding-top: 5rem;
+  }
+  .map svg {
+    width: calc(100% + 2 * var(--edge));
+    min-width: 0;
+    margin-inline: calc(var(--edge) * -1);
+    --soft: linear-gradient(transparent, #000 14% 86%, transparent); /* no hard edges when it is close */
+    -webkit-mask: var(--soft);
+    mask: var(--soft);
+  }
+  .views-of-map {
+    display: inline-flex;
+    margin-top: 1rem;
+    padding: 0.3rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .views-of-map button {
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .views-of-map [aria-pressed="true"] {
+    background: #fff;
+    color: var(--ink);
   }
 }
 

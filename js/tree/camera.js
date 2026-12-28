@@ -27,8 +27,10 @@
   let here = null; // the limb you are at, or null for the whole beanstalk
   let flights = [];
   let arriving;
-  let growing = [];
+  let growing = null; // while it grows for the first time (grow.js)
   const wind = lessMotion.matches ? null : tree.sway(world);
+  const painter = wind && tree.painter(stage, world); // paints it from afar, when you stand still
+  let painted = false;
   let whole; // the last view of the whole beanstalk
 
   const placeOf = hash => limbs.find(limb => '#' + limb.id === hash) ?? null;
@@ -46,6 +48,12 @@
 
   // From the heading up to the limbs, and just as far down to the ground
   const gap = () => Math.max(22, Math.min(48, innerHeight * 0.052));
+
+  // How far up you see, as a place in the world
+  const skyOf = (measures, bottom) => {
+    const { k, room } = afar(measures);
+    return bottom - (room + foot.offsetHeight) / k;
+  };
 
   // k: how large, x and y: where the corner of the world is on the stage, high: the height of the stage
   function view() {
@@ -78,13 +86,44 @@
       tree.clouds(clouds, stage.clientWidth, now.line);
       // What is above the clouds is gone, also for a mouse or a screen reader
       for (const mark of world.querySelectorAll('.mark')) mark.classList.toggle('hid', heightOf(mark, now) < now.line - 26);
+      painter?.place(now, map);
     }
     return now;
   }
   const heightOf = (mark, { k, y }) => {
+    if (map.tops.has(mark)) return map.tops.get(mark) * k + y;
     const item = mark.closest('li');
     return (map.places[limbs.indexOf(item.closest('.limb'))].top + item.offsetTop) * k + y;
   };
+
+  // From the SVG to the canvas, or back
+  function paint(now) {
+    if (!painter || painted === now) return;
+    painted = now;
+    wind.paint(now);
+    if (now) painter.draw();
+    page.classList.toggle('painted', now);
+  }
+
+  function grown() {
+    growing?.end();
+    growing = null;
+  }
+
+  // Everything that moves has the same clock. If the phone cannot keep up, it all goes slower together
+  let lastFrame = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const step = Math.min(now - lastFrame, 50);
+    lastFrame = now;
+    if (growing) {
+      const time = growing.step(step);
+      if (time === null) growing = null;
+      if (time === null || time > 2600) wind.blow(true);
+    }
+    wind.move(step / 1000);
+    if (painted && scrollY < stage.offsetHeight) painter.draw();
+  }
 
   // Up close you start at the bottom of the limb
   function stand() {
@@ -163,6 +202,9 @@
     if (place === here) return;
     calmly &&= !lessMotion.matches;
     clearTimeout(arriving);
+    grown();
+    paint(false);
+    wind?.at(null);
     wind?.blow(!place);
 
     if (calmly && !here) leaveHeading();
@@ -173,7 +215,6 @@
     const hop = place && here; // from limb to limb
     const sky = document.body.getBoundingClientRect();
     flights.forEach(flight => flight.cancel());
-    growing.forEach(part => part.cancel());
 
     here = place;
     page.querySelectorAll('.seen').forEach(item => item.classList.remove('seen'));
@@ -225,6 +266,8 @@
 
   function arrive() {
     if (!here) settle();
+    paint(!here);
+    wind?.at(here);
     page.classList.add('still');
     show();
   }
@@ -260,16 +303,18 @@
   function draw() {
     const kept = root.scrollHeight - scrollY;
     flights.forEach(flight => flight.cancel());
-    growing.forEach(part => part.cancel());
+    grown();
+    paint(false);
     // Twice if the first time brought a scroll bar, which takes some of the width
     for (let width, n = 0; n < 2 && width !== stage.clientWidth; n++) {
       width = stage.clientWidth;
       mode();
-      map = tree.draw(world, limbs, width, measures => (foot.offsetHeight + 2 * gap()) / afar(measures).k);
+      map = tree.draw(world, limbs, width, measures => (foot.offsetHeight + 2 * gap()) / afar(measures).k, skyOf);
       mode();
       settle();
     }
     wind?.look(map);
+    painter?.look();
     arrive();
     if (here) scrollToY(root.scrollHeight - kept);
     drawnFor = sizesNow();
@@ -283,6 +328,7 @@
   stand();
 
   if (here) wind?.blow(false);
+  if (wind) requestAnimationFrame(frame);
 
   // The first time, it all grows up from the ground (grow.js). It waits for the font, because that may move things,
   // and for the mark in the menu to slide here (menu.js), because the browser cannot do both smoothly at once
@@ -294,11 +340,12 @@
       requestAnimationFrame(function start() {
         if (document.querySelector('nav.moving') && performance.now() < latest) return requestAnimationFrame(start);
         check();
+        if (!here) {
+          const { k, y, line } = view();
+          growing = tree.grow(world, map, (line - 60 - y) / k, painter.nodeOf);
+          painter.draw();
+        }
         page.classList.remove('seed');
-        if (here) return;
-        const { k, y, line } = view();
-        growing = tree.grow(world, map, (line - 60 - y) / k);
-        setTimeout(() => wind.blow(!here), 2600);
       }),
     );
   }

@@ -62,6 +62,7 @@ tree.sway = world => {
           lean: getComputedStyle(element).transformOrigin.startsWith('0') ? -10 : 10,
         })),
         ...[...upper.querySelectorAll('.leaf')].map((element, n) => ({ element, x: x + n * 640, much: 5 })),
+        ...[...world.querySelectorAll(`.sprout[data-limb="${upper.dataset.limb}"] .leaf`)].map((element, n) => ({ element, x: x + n * 410, much: 4 })),
         { element: upper.querySelector('.bud'), x: x - 500, much: 4 },
       ]);
       for (const leaf of leaves) leaf.now = 0;

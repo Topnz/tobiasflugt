@@ -32,16 +32,8 @@
   position: absolute;
   transform-origin: 0 0;
 }
-/* The heading lies on the trunk, with an edge around the letters */
-.climb h1,
-.climb .intro {
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.2em #1c4a46;
-  stroke-linejoin: round;
-}
 .climb .intro {
   font-weight: 600;
-  -webkit-text-stroke-width: 0.45em;
 }
 .climb .intro {
   margin-top: 0.75rem;
@@ -177,6 +169,9 @@
   left: 0;
   overflow: visible;
   pointer-events: none;
+}
+.old path {
+  fill: #2d6b3f;
 }
 .band {
   fill: rgb(255 255 255 / 0.2);

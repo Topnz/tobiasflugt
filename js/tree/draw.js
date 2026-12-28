@@ -151,7 +151,10 @@ const tree = {
         const piece = steps.slice(n, n + PIECE + 1);
         const p = piece[Math.min(3, piece.length - 2)];
         const around = n > PIECE ? band(p, piece[piece.length - 1]) : '';
-        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + around, 'piece', `data-s="${n * 5 * size}"`) });
+        // Darker towards the ground, like old wood. That also makes the heading easy to read
+        const old = 0.72 * soft(Math.min(1, Math.max(0, (p.y - (fork - 230 * size)) / (240 * size))));
+        const shade = old ? `<g class="old" opacity="${old.toFixed(2)}">${stalk(piece, '')}</g>` : '';
+        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + shade + around, 'piece', `data-s="${n * 5 * size}"`) });
       }
 
       // The limb, with a thin stalk that winds around it: half of the way behind it, half in front
@@ -170,6 +173,41 @@ const tree = {
       const leafAt = (y, turn, long, light) =>
         `<g class="leaf" data-s="${far(y)}" data-way="${Math.sign(turn)}" style="transform-origin: ${round(at(y))}px ${round(y)}px">${leaf(at(y), y, turn, long, light)}</g>`;
       const tendrilAt = (y, way, long) => tendril(at(y), y, way, long).replace('<path ', `<path pathLength="1" data-s="${far(y)}" `);
+
+      // Small things that sprout from the wood between the ground and the sign, but not behind the heading.
+      // t is how far up they sit, and way is to which side of the wood
+      const sprout = (t, way, what, length) => {
+        const long = length * 1.4;
+        const n = Math.round(((t + below) / (1 + below)) * many);
+        const [p, next] = [low[n], low[Math.min(n + 2, many)]];
+        const along = (Math.atan2(next.x - p.x, p.y - next.y) * 180) / Math.PI; // 0 is straight up
+        const lean = ((along + way * 62) * Math.PI) / 180;
+        const [x0, y0] = [p.x + Math.cos((along * Math.PI) / 180) * way * p.w * 0.36, p.y + Math.sin((along * Math.PI) / 180) * way * p.w * 0.36];
+        const s = points[n].s;
+        const small = (x, y, turn, size, light, later = 0) =>
+          `<g class="leaf" data-s="${round(s + later)}" data-way="${way}" style="transform-origin: ${round(x)}px ${round(y)}px">${leaf(x, y, turn, size, light)}</g>`;
+        let svg = '';
+        if (what === 'leaf') svg = small(x0, y0, along + way * 58, long * size, way > 0);
+        else if (what === 'curl') svg = tendril(x0, y0, way, long * size).replace('<path ', `<path pathLength="1" data-s="${round(s)}" `);
+        else {
+          // A little branch with three leaves
+          const [ex, ey] = [x0 + Math.sin(lean) * long * size, y0 - Math.cos(lean) * long * size];
+          const [mx, my] = [(x0 + ex) / 2 + Math.cos(lean) * way * 7 * size, (y0 + ey) / 2 + Math.sin(lean) * way * 7 * size];
+          const turn = (lean * 180) / Math.PI;
+          svg =
+            `<path class="stem" pathLength="1" data-s="${round(s)}" stroke-width="${round(6 * size)}" d="M${round(x0)} ${round(y0)}Q${round(mx)} ${round(my)} ${round(ex)} ${round(ey)}"/>` +
+            small(mx, my, turn - 60, 34 * size, false, 40) + small(mx, my, turn + 55, 31 * size, true, 60) + small(ex, ey, turn - way * 12, 44 * size, true, 90);
+        }
+        pieces.push({ depth: what === 'leaf' ? 5 : -5, svg: group(svg, 'sprout') });
+      };
+      const spots = [
+        [[0.22, -1, 'twig', 46], [0.5, -1, 'leaf', 30], [0.6, 1, 'twig', 50], [0.71, -1, 'curl', 40], [0.8, 1, 'leaf', 34], [0.87, -1, 'leaf', 26]],
+        [[0.3, 1, 'leaf', 30], [0.52, -1, 'leaf', 28], [0.64, 1, 'twig', 44], [0.74, -1, 'curl', 40]],
+        [[0.2, 1, 'curl', 42], [0.48, 1, 'leaf', 28], [0.66, -1, 'twig', 50], [0.7, 1, 'leaf', 32], [0.78, -1, 'curl', 40], [0.87, 1, 'leaf', 28]],
+      ];
+      for (const spot of spots[i]) sprout(...spot);
+      // and one right above the grass
+      sprout(-below + 0.2, [-1, 1, 1][i], ['leaf', 'leaf', 'curl'][i], 30);
 
       const around = { behind: '', front: '' };
       let run = [];

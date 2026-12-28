@@ -465,7 +465,7 @@
   stage.addEventListener('pointermove', e => {
     if (e.pointerId !== swipe?.id) return;
     if (!swipe.going) {
-      if (Math.abs(e.clientX - swipe.x) < 8) return;
+      if (!sideways || Math.abs(e.clientX - swipe.x) < 8) return;
       swipe.going = true;
       swipe.x = e.clientX; // from here, so nothing jumps
       swipe.last = e;
@@ -486,18 +486,17 @@
     here.style.opacity = leaving(part);
     next.style.opacity = coming(part);
   }
-  stage.addEventListener('pointerup', e => {
+  // If the phone takes the finger away in the middle, it counts as letting go
+  for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, release);
+  function release(e) {
     if (e.pointerId !== swipe?.id) return;
     const { way, speed } = swipe;
     const to = nextTo(-Math.sign(way));
     const onward = speed * Math.sign(way); // towards the next limb, or back again
-    const enough = onward > 0.3 || (Math.abs(way) > stage.clientWidth * 0.3 && onward > -0.2);
+    const enough = onward > 0.3 || (Math.abs(way) > stage.clientWidth * 0.18 && onward > -0.2);
     if (way && to && enough) visit(to, false);
     else slideBack();
-  });
-  stage.addEventListener('pointercancel', e => {
-    if (e.pointerId === swipe?.id) slideBack();
-  });
+  }
 
   function slideBack() {
     const { view, way } = swipe;

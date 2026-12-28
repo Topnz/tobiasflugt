@@ -31,7 +31,7 @@
     if (e.pointerId !== swipe?.id) return;
     if (!swipe.going) {
       const way = e.clientX - swipe.x;
-      if (Math.abs(way) < 10) return;
+      if (!sideways || Math.abs(way) < 10) return;
       Object.assign(swipe, { going: true, x: swipe.x + 10 * Math.sign(way) }); // from here, so nothing jumps
       fetch(pageAt(way).href).catch(() => {}); // so it is here when you let go
       document.documentElement.classList.add('swiping');
@@ -43,11 +43,13 @@
     if (!lessMotion.matches) move(swipe.way * 0.5);
   });
 
-  addEventListener('pointerup', e => {
+  // If the phone takes the finger away in the middle, it counts as letting go
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, letGo);
+  function letGo(e) {
     if (e.pointerId !== swipe?.id) return;
     const { way, speed } = swipe;
     const onward = speed * Math.sign(way); // towards the next page, or back again
-    const enough = (Math.abs(way) > 20 && onward > 0.25) || (Math.abs(way) > innerWidth * 0.25 && onward > -0.2);
+    const enough = (Math.abs(way) > 20 && onward > 0.25) || (Math.abs(way) > innerWidth * 0.18 && onward > -0.2);
     if (!enough) return slideBack();
     swipe = null;
     leaving = true;
@@ -55,10 +57,7 @@
       sessionStorage.setItem('swipe', way < 0 ? 'next' : 'last'); // read by menu.js on the next page
     } catch {}
     location.href = pageAt(way).href;
-  });
-  addEventListener('pointercancel', e => {
-    if (e.pointerId === swipe?.id) slideBack();
-  });
+  }
 
   function slideBack() {
     swipe = null;

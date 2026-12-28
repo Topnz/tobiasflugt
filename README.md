@@ -36,6 +36,7 @@ js/
   language.js     Danish or English, chosen on the front page
   english.js      all the texts in English
   menu.js         slides the white mark from the page you came from
+  sideways.js     is a finger on its way to the side, or up and down?
   swipe.js        a finger to the side goes to the next page in the menu
   curves.js       the curves and loops both planes fly in
   footer-plane.js the plane in the footer

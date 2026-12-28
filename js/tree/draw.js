@@ -5,8 +5,8 @@
 
 const tree = {
   // Places the limbs in the world, draws everything, and tells the camera where things are.
-  // longer() gets the measures, and says how much longer the trunk must be to make room for the heading on it
-  draw(world, limbs, screen, longer) {
+  // roomFor() gets the measures, and says how much room the heading needs between the limbs and the ground
+  draw(world, limbs, screen, roomFor) {
     const wide = matchMedia('(min-width: 48rem)').matches;
     const size = wide ? 1 : 0.62; // of stalks and leaves
     const edge = parseFloat(getComputedStyle(document.querySelector('.ask')).paddingLeft);
@@ -24,9 +24,14 @@ const tree = {
     const heights = limbs.map(limb => limb.offsetHeight);
     const high = Math.max(heights[0], heights[1] + lift, heights[2]) + 200;
     const letters = parseFloat(getComputedStyle(limbs[0].querySelector('h2')).fontSize);
-    const measures = { wide, trunk: trunk + 140 * size, across: 3 * apart, letters, island: 174 * size };
+    const measures = { wide, trunk: trunk + 140 * size, across: 3 * apart, letters, island: 140 * size };
     const fork = high + trunk; // here the ground would be without the heading
-    const ground = fork + longer(measures);
+    // The outer limbs rise, level out and rise again: how far above the straight way they are, u of the way out
+    const archAt = u => (wide ? 30 : 17) * Math.sin(2 * Math.PI * u) + (wide ? 5 : 2) * Math.sin(5 * Math.PI * u);
+    const level = 0.3; // here the limb is clear of the trunk
+    const root = fork + 20 * size;
+    const underLimbs = root - (root - (high - 20)) * (0.42 + 0.58 * level) - archAt(level) + 23 * size;
+    const ground = Math.max(fork, underLimbs + roomFor(measures));
     const middle = 1.5 * apart;
 
     const places = limbs.map((limb, i) => {
@@ -142,7 +147,7 @@ const tree = {
         // The trunk leans a little from side to side. The limbs rise, level out and rise again, and the middle one bends
         const lean = 20 * size * Math.sin(up / (150 * size)) * Math.min(1, up / (120 * size));
         const bend = i === 1 ? 17 * size * Math.sin(2 * Math.PI * u) : 0;
-        const arch = i === 1 ? 0 : (wide ? 30 : 17) * Math.sin(2 * Math.PI * u) + (wide ? 5 : 2) * Math.sin(5 * Math.PI * u);
+        const arch = i === 1 ? 0 : archAt(u);
         low.push({
           x: (middle + lean + 33 * size * Math.sin(turn)) * (1 - out) + x * out + bend,
           y: foot - (foot - start) * t - arch,

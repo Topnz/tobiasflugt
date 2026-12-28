@@ -44,6 +44,9 @@
     return { line, room, k: Math.min((stage.clientWidth - 12) / across, Math.max(fits, 15 / letters), 0.62) };
   }
 
+  // From the heading up to the limbs, and just as far down to the ground
+  const gap = () => Math.max(22, Math.min(48, innerHeight * 0.052));
+
   // k: how large, x and y: where the corner of the world is on the stage, high: the height of the stage
   function view() {
     const width = stage.clientWidth;
@@ -65,8 +68,8 @@
     stage.style.height = now.high + 'px';
     stage.style.marginBottom = '';
     world.style.transform = css(now);
-    // The heading lies on the trunk, right above the ground
-    const island = here ? 0 : map.island * now.k;
+    // The heading lies on the trunk, in the middle between the limbs and the ground
+    const island = here ? 0 : map.island * now.k + gap();
     foot.style.marginTop = here ? '' : -foot.offsetHeight - island + 'px';
     foot.style.marginBottom = here ? '' : island + 'px';
     if (here) tree.stars(stars, stage.clientWidth, now.high);
@@ -262,7 +265,7 @@
     for (let width, n = 0; n < 2 && width !== stage.clientWidth; n++) {
       width = stage.clientWidth;
       mode();
-      map = tree.draw(world, limbs, width, measures => foot.offsetHeight / afar(measures).k);
+      map = tree.draw(world, limbs, width, measures => (foot.offsetHeight + 2 * gap()) / afar(measures).k);
       mode();
       settle();
     }

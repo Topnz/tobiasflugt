@@ -44,23 +44,24 @@ if (language === 'en') {
   document.head.append(wait);
 }
 
-// The button on the front page
+// The button on the front page. It is there twice, in the corner and in the footer, and front.css shows one of them
 function languageButton() {
-  const row = document.querySelector('.languages');
+  const rows = [...document.querySelectorAll('.languages')];
+  const buttons = rows.flatMap(row => [...row.children]);
   const show = () => {
-    for (const button of row.children) button.setAttribute('aria-pressed', button.lang === language);
+    for (const button of buttons) button.setAttribute('aria-pressed', button.lang === language);
   };
-  row.hidden = false; // it does nothing without this script
-  row.addEventListener('click', e => {
-    const button = e.target.closest('button');
-    if (!button || button.lang === language) return;
-    language = button.lang;
-    try {
-      localStorage.setItem('language', language);
-    } catch {}
-    translate();
-    show();
-  });
+  for (const row of rows) row.hidden = false; // it does nothing without this script
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      if (button.lang === language) return;
+      language = button.lang;
+      try {
+        localStorage.setItem('language', language);
+      } catch {}
+      translate();
+      show();
+    });
   show();
 }
 

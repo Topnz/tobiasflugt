@@ -27,23 +27,24 @@
   inset: 0 0 auto;
 }
 
-/* Danish or English. On phones it is under the menu, else in the corner */
+/* Danish or English: in the corner, but on phones beside the links at the bottom */
 .languages {
-  position: absolute;
-  top: calc(100% - 0.35rem);
-  right: 0.75rem;
   display: flex;
   padding: 0.2rem;
   border-radius: 99px;
   background: rgb(21 33 46 / 0.78);
   pointer-events: auto;
 }
-.languages[hidden] {
+.languages[hidden],
+header .languages {
   display: none;
 }
+.links .languages {
+  background: rgb(255 255 255 / 0.12);
+}
 .languages button {
-  min-width: 2.5rem;
-  padding: 0.35rem 0.5rem;
+  min-width: 2.2rem;
+  padding: 0.3rem 0.45rem;
   border: 0;
   border-radius: 99px;
   background: none;
@@ -62,20 +63,18 @@
   background: var(--pick);
   color: var(--ink);
 }
-@media (max-width: 21rem) {
-  .languages {
-    top: calc(100% - 0.6rem);
-    right: 0.4rem;
-  }
-  .languages button {
-    min-width: 2.1rem;
-    padding: 0.15rem 0.4rem;
-  }
+.front .links {
+  align-items: center;
 }
 @media (min-width: 40rem) {
-  .languages {
+  header .languages:not([hidden]) {
+    display: flex;
+    position: absolute;
     top: clamp(0.75rem, 2vw, 1.25rem);
     right: clamp(0.75rem, 2vw, 1.25rem);
+  }
+  .links .languages {
+    display: none;
   }
 }
 

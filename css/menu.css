@@ -37,6 +37,12 @@ nav a {
 nav a:hover {
   background: rgb(255 255 255 / 0.16);
 }
+@media (max-width: 18rem) {
+  nav a {
+    padding-inline: 0.36rem;
+    font-size: 0.84rem;
+  }
+}
 
 /* The page you are on */
 nav [aria-current],

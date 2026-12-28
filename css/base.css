@@ -92,6 +92,18 @@ a:hover > .icon {
   transform: translateY(-2px) rotate(-8deg);
 }
 
+/* In English: until the page is translated (language.js). If that never happens, it is shown after 3 seconds */
+.wordless main,
+.wordless footer {
+  visibility: hidden;
+  animation: shown 0s 3s forwards;
+}
+@keyframes shown {
+  to {
+    visibility: visible;
+  }
+}
+
 /* Going from one page to another: the pages fade, but the menu stands still. Its white mark is moved by menu.js */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {

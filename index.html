@@ -13,13 +13,15 @@
   <link rel="icon" type="image/svg+xml" href="icons/forside.svg?4">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?8">
-  <link rel="stylesheet" href="css/menu.css?8">
-  <link rel="stylesheet" href="css/footer.css?8">
-  <link rel="stylesheet" href="css/front.css?8">
-  <link rel="stylesheet" href="css/views.css?8">
-  <script src="js/menu.js?8"></script>
-  <script src="js/swipe.js?8" defer></script>
+  <link rel="stylesheet" href="css/base.css?9">
+  <link rel="stylesheet" href="css/menu.css?9">
+  <link rel="stylesheet" href="css/footer.css?9">
+  <link rel="stylesheet" href="css/front.css?9">
+  <link rel="stylesheet" href="css/views.css?9">
+  <script src="js/english.js?9"></script>
+  <script src="js/language.js?9"></script>
+  <script src="js/menu.js?9"></script>
+  <script src="js/swipe.js?9" defer></script>
 </head>
 <body class="front">
   <header>
@@ -29,7 +31,12 @@
       <a href="om-mig.html">Om mig</a>
       <a href="rejser.html">Rejser</a>
     </nav>
-    <script>slideMenu()</script>
+    <!-- All of the site in Danish or English (js/language.js) -->
+    <div class="languages" role="group" aria-label="Sprog / Language" hidden>
+      <button type="button" lang="da" aria-label="Dansk">DK</button>
+      <button type="button" lang="en" aria-label="English">EN</button>
+    </div>
+    <script>translate(document.querySelector('nav')); slideMenu()</script>
   </header>
   <main>
     <!-- From the back: the view, the name, and the ridge of the view in front of the name (js/views.js) -->
@@ -53,6 +60,7 @@
       <a href="https://www.facebook.com/tobias.flugt.1/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.500-3.500H14V7.500C14 6.500 14.500 6 15.500 6H17.500V3H15c-3 0-4.500 1.700-4.500 4.200V9.500H8V13h2.500v8z"/></svg>Facebook</a>
     </div>
   </footer>
-  <script src="js/views.js?8"></script>
+  <script id="translated">translate(); languageButton()</script>
+  <script src="js/views.js?9"></script>
 </body>
 </html>

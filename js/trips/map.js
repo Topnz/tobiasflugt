@@ -62,11 +62,12 @@
   const buttons = document.createElement('div');
   buttons.className = 'views-of-map';
   buttons.setAttribute('role', 'group');
-  buttons.setAttribute('aria-label', 'Vis på kortet');
+  buttons.setAttribute('aria-label', say('Vis på kortet'));
   for (const name in views) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = name;
+    button.dataset.view = name;
+    button.textContent = say(name);
     button.addEventListener('click', () => {
       press(name);
       fly(views[name]);
@@ -76,7 +77,7 @@
   svg.after(buttons);
 
   function press(name) {
-    for (const button of buttons.children) button.setAttribute('aria-pressed', button.textContent === name);
+    for (const button of buttons.children) button.setAttribute('aria-pressed', button.dataset.view === name);
   }
 
   // Never so far out or to the side that the map leaves the window

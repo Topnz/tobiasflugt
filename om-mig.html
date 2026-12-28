@@ -13,11 +13,11 @@
   <link rel="icon" type="image/svg+xml" href="icons/om-mig.svg?2">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?8">
-  <link rel="stylesheet" href="css/menu.css?8">
-  <link rel="stylesheet" href="css/footer.css?8">
-  <link rel="stylesheet" href="css/tree.css?8">
-  <link rel="stylesheet" href="css/climb.css?8">
+  <link rel="stylesheet" href="css/base.css?9">
+  <link rel="stylesheet" href="css/menu.css?9">
+  <link rel="stylesheet" href="css/footer.css?9">
+  <link rel="stylesheet" href="css/tree.css?9">
+  <link rel="stylesheet" href="css/climb.css?9">
   <link rel="expect" href="#ready" blocking="render">
   <!-- Not every browser waits for the scripts before it shows the page, and then the plain list must not be seen first.
        It is written here, so it always comes with the page. If the scripts never come, the list does -->
@@ -27,10 +27,12 @@
     .js main:not(.climb), .js main:not(.climb) + footer { visibility: hidden; animation: anyway 0s 4s forwards }
     @keyframes anyway { to { visibility: visible; height: auto } }
   </style>
-  <script src="js/menu.js?8"></script>
-  <script src="js/swipe.js?8" defer></script>
-  <script src="js/curves.js?8" defer></script>
-  <script src="js/footer-plane.js?8" defer></script>
+  <script src="js/english.js?9"></script>
+  <script src="js/language.js?9"></script>
+  <script src="js/menu.js?9"></script>
+  <script src="js/swipe.js?9" defer></script>
+  <script src="js/curves.js?9" defer></script>
+  <script src="js/footer-plane.js?9" defer></script>
 </head>
 <body class="forest">
   <header>
@@ -40,7 +42,7 @@
       <a href="om-mig.html" aria-current="page">Om mig</a>
       <a href="rejser.html">Rejser</a>
     </nav>
-    <script>slideMenu()</script>
+    <script>translate(document.querySelector('nav')); slideMenu()</script>
   </header>
   <main class="page">
     <!-- With the script the beanstalk stands on top of this -->
@@ -215,11 +217,12 @@
       <a href="https://www.facebook.com/tobias.flugt.1/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.500-3.500H14V7.500C14 6.500 14.500 6 15.500 6H17.500V3H15c-3 0-4.500 1.700-4.500 4.200V9.500H8V13h2.500v8z"/></svg>Facebook</a>
     </div>
   </footer>
-  <script src="js/tree/draw.js?8"></script>
-  <script src="js/tree/paint.js?8"></script>
-  <script src="js/tree/grow.js?8"></script>
-  <script src="js/tree/sway.js?8"></script>
-  <script src="js/tree/camera.js?8"></script>
+  <script id="translated">translate()</script>
+  <script src="js/tree/draw.js?9"></script>
+  <script src="js/tree/paint.js?9"></script>
+  <script src="js/tree/grow.js?9"></script>
+  <script src="js/tree/sway.js?9"></script>
+  <script src="js/tree/camera.js?9"></script>
   <i id="ready" hidden></i>
 </body>
 </html>

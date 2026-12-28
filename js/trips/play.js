@@ -18,8 +18,8 @@
     const [name, shape] = playing
       ? ['Pause', 'M7 5v14M17 5v14']
       : atEnd()
-        ? ['Tag turen igen', 'M5 12a7 7 0 1 0 2-5M7 3v4h4']
-        : ['Afspil turen', 'M7 5l12 7-12 7z'];
+        ? [say('Tag turen igen'), 'M5 12a7 7 0 1 0 2-5M7 3v4h4']
+        : [say('Afspil turen'), 'M7 5l12 7-12 7z'];
     if (button.title === name) return;
     button.title = name;
     button.classList.toggle('playing', playing);

@@ -71,6 +71,9 @@
   counter-reset: people var(--people);
   content: counter(people) " af 4000";
 }
+:lang(en) .crowd span::after {
+  content: counter(people) " of 4000";
+}
 .crowd span {
   display: block;
   font-variant-numeric: tabular-nums;

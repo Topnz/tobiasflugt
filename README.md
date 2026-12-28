@@ -33,6 +33,8 @@ css/
   flight.css      the plane and the play button
 
 js/
+  language.js     Danish or English, chosen on the front page
+  english.js      all the texts in English
   menu.js         slides the white mark from the page you came from
   swipe.js        a finger to the side goes to the next page in the menu
   curves.js       the curves and loops both planes fly in
@@ -68,6 +70,7 @@ The pages also open straight from the disk, but then the name on the front page 
 
 ## Change it
 
+- **A text** is written in Danish in the page and in English in `js/english.js`. If you change the Danish, change it there too, or it is shown in Danish in both.
 - **Menu and footer** are written in all four pages, so change them in all four.
 - **A new thing on the beanstalk** is a new `<li>` in `om-mig.html`, with the oldest first. It grows its own stem. The beanstalk never gets higher than the window: what is above the clouds is seen when you climb the limb.
 - **A new view on the front page** needs three pictures in `pictures/steder/`: the photo, a small one (`-lille`) and the shape of the ridge (`-kant`). Then add a place in `views.css` and a button in `index.html`.
@@ -80,4 +83,4 @@ Everything pushed to `main` is published by GitHub Pages.
 
 - The pages work without JavaScript. The animations are extra.
 - If you have asked your device for less motion, the pages stand still.
-- There are no cookies and no tracking.
+- There are no cookies and no tracking. Your browser remembers the language, but it is never sent anywhere.

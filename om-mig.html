@@ -13,11 +13,11 @@
   <link rel="icon" type="image/svg+xml" href="icons/om-mig.svg?2">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?5">
-  <link rel="stylesheet" href="css/menu.css?5">
-  <link rel="stylesheet" href="css/footer.css?5">
-  <link rel="stylesheet" href="css/tree.css?5">
-  <link rel="stylesheet" href="css/climb.css?5">
+  <link rel="stylesheet" href="css/base.css?6">
+  <link rel="stylesheet" href="css/menu.css?6">
+  <link rel="stylesheet" href="css/footer.css?6">
+  <link rel="stylesheet" href="css/tree.css?6">
+  <link rel="stylesheet" href="css/climb.css?6">
   <link rel="expect" href="#ready" blocking="render">
   <!-- Not every browser waits for the scripts before it shows the page, and then the plain list must not be seen first.
        It is written here, so it always comes with the page. If the scripts never come, the list does -->
@@ -27,9 +27,9 @@
     .js main:not(.climb), .js main:not(.climb) + footer { visibility: hidden; animation: anyway 0s 4s forwards }
     @keyframes anyway { to { visibility: visible; height: auto } }
   </style>
-  <script src="js/menu.js?5"></script>
-  <script src="js/curves.js?5" defer></script>
-  <script src="js/footer-plane.js?5" defer></script>
+  <script src="js/menu.js?6"></script>
+  <script src="js/curves.js?6" defer></script>
+  <script src="js/footer-plane.js?6" defer></script>
 </head>
 <body class="forest">
   <header>
@@ -179,9 +179,13 @@
     </div>
     <div class="branches" role="group" aria-label="Vælg gren" hidden>
       <a class="back" href="#" aria-label="Alle grene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></a>
-      <a href="#uddannelse">Uddannelse</a>
-      <a href="#personligt">Personligt</a>
-      <a href="#karriere">Karriere</a>
+      <div class="others">
+        <div>
+          <a href="#uddannelse">Uddannelse</a>
+          <a href="#personligt">Personligt</a>
+          <a href="#karriere">Karriere</a>
+        </div>
+      </div>
     </div>
     <p class="ask">Vil du vide mere? <a href="mailto:tobias@flugt.dk">Skriv til mig</a>, og få mit CV.</p>
   </main>
@@ -210,11 +214,11 @@
       <a href="https://www.facebook.com/tobias.flugt.1/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h3l.500-3.500H14V7.500C14 6.500 14.500 6 15.500 6H17.500V3H15c-3 0-4.500 1.700-4.500 4.200V9.500H8V13h2.500v8z"/></svg>Facebook</a>
     </div>
   </footer>
-  <script src="js/tree/draw.js?5"></script>
-  <script src="js/tree/paint.js?5"></script>
-  <script src="js/tree/grow.js?5"></script>
-  <script src="js/tree/sway.js?5"></script>
-  <script src="js/tree/camera.js?5"></script>
+  <script src="js/tree/draw.js?6"></script>
+  <script src="js/tree/paint.js?6"></script>
+  <script src="js/tree/grow.js?6"></script>
+  <script src="js/tree/sway.js?6"></script>
+  <script src="js/tree/camera.js?6"></script>
   <i id="ready" hidden></i>
 </body>
 </html>

@@ -188,8 +188,20 @@
 .painted .mark {
   visibility: hidden;
 }
-.painted h2 span {
-  will-change: transform, rotate; /* the wind turns them all the time, and then nothing else is painted again */
+/* The links are still there, with their signs. The real sign is only seen when you point at it */
+.painted .world {
+  visibility: hidden;
+}
+.painted h2 a {
+  visibility: visible;
+}
+.climb.painted h2 span {
+  opacity: 0;
+  transition: none;
+}
+.climb.painted h2 a:hover span,
+.climb.painted h2 a:focus-visible span {
+  opacity: 1;
 }
 .climb.new *,
 .climb.new .stage {
@@ -215,7 +227,10 @@
 
 /* Nothing is there until it starts to grow. The canvas warms up meanwhile */
 .climb.seed .paint {
-  opacity: 0;
+  opacity: 0.01; /* at 0 some browsers do not paint it */
+}
+.climb.seed h2 a {
+  visibility: hidden;
 }
 .climb.seed .world {
   visibility: hidden;
@@ -425,15 +440,22 @@
   transition: opacity 0.5s;
 }
 
-/* On a limb there is only the limb, and the bar to go on or back. The menu comes when you are all the way up */
+/* On a limb the menu stays at the top of the page, so you see it when you have climbed all the way up */
 .forest > header {
   transition:
     opacity 0.35s,
     visibility 0.35s;
 }
-.climbing:not(.top) > header {
+.climbing > header {
+  position: relative;
+}
+.climbing.flying > header {
+  position: sticky;
   visibility: hidden;
   opacity: 0;
+}
+.climbing nav::after {
+  display: none; /* the line that shows how far down you are */
 }
 .climbing > footer {
   display: none;
@@ -473,6 +495,45 @@
   text-decoration: none;
   transition: background 0.2s;
 }
+/* While you climb there is only room for the arrow. The rest folds in, and out again at the ground */
+.others {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns 0.4s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.25s,
+    visibility 0.4s;
+}
+.others > div {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.compact .others {
+  grid-template-columns: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Two limbs beside each other, while you slide from one to the other */
+.climb.sliding .limb,
+.climb.sliding .part {
+  transition: none;
+}
+.climb.sliding .limb.beside,
+.climb.sliding .part.beside {
+  opacity: 1;
+}
+.climb.sliding .part.beside {
+  transition: opacity 0.2s;
+}
+.climb.sliding li > :not(.mark) {
+  transition: none;
+}
+.climb.close.still .world {
+  will-change: transform;
+}
+
 /* The arrow back to the whole beanstalk */
 .branches .back {
   padding-inline: clamp(0.6rem, 2.5vw, 1rem);

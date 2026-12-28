@@ -19,7 +19,8 @@ tree.sway = world => {
   };
   const turn = (element, degrees) => {
     element.turned = degrees;
-    if (!painted || element.matches('.limb, span')) element.style.rotate = degrees.toFixed(3) + 'deg';
+    // On the canvas the page stands still, but the sign you point at is the real one
+    if (!painted || element.closest('.limb')?.matches(':hover, :focus-within')) element.style.rotate = degrees.toFixed(3) + 'deg';
   };
 
   // Everything, some seconds later
@@ -77,7 +78,7 @@ tree.sway = world => {
     // Is it on the canvas now? If not, the SVG gets the same turns
     paint(now) {
       painted = now;
-      if (!now) for (const { element } of [...leaves, ...grass, ...limbs.map(({ upper }) => ({ element: upper }))]) turn(element, element.turned ?? 0);
+      if (!now) for (const { element } of [...leaves, ...grass, ...limbs.flatMap(({ limb, upper, sign }) => [limb, upper, sign].map(element => ({ element })))]) turn(element, element.turned ?? 0);
     },
     at(limb) {
       only = limb;

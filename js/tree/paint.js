@@ -1,5 +1,5 @@
 // Paints the whole beanstalk on a canvas while you see it from afar.
-// The drawing itself is an SVG (draw.js), and the large leaves are part of the page, but a phone cannot redraw all that
+// The drawing itself is an SVG (draw.js), and the large leaves and the signs are part of the page, but a phone cannot redraw all that
 // many times a second. A canvas is fast enough. Up close you see the SVG and the page itself.
 // The SVG is read into nodes, and grow.js changes them: show, turn, wide, tall, dx, dy, top and drawn.
 
@@ -12,6 +12,7 @@ tree.painter = (stage, world) => {
 
   let nodes = [];
   let largeOnes = [];
+  let signs = [];
   let byElement = new Map();
   let camera; // where the canvas is, and how large everything is on it
 
@@ -78,16 +79,79 @@ tree.painter = (stage, world) => {
     });
   }
 
+  // A sign as a picture, with the same letters in the same places as in the page
+  function readSign(limb, wide) {
+    const element = limb.querySelector('h2 span');
+    const style = getComputedStyle(element);
+    const number = name => parseFloat(style[name]);
+    const [w, h] = [element.offsetWidth, element.offsetHeight];
+    const big = wide ? 1.2 : 1; // as in climb.css
+    const line = number('borderTopWidth');
+    const sharp = camera.k * big;
+
+    const picture = document.createElement('canvas');
+    picture.width = Math.ceil(w * sharp);
+    picture.height = Math.ceil(h * sharp);
+    const pen = picture.getContext('2d');
+    pen.scale(picture.width / w, picture.height / h);
+    const pill = (gap, colour) => {
+      const r = h / 2 - gap;
+      pen.fillStyle = colour;
+      pen.beginPath();
+      pen.arc(h / 2, h / 2, r, Math.PI / 2, -Math.PI / 2);
+      pen.arc(w - h / 2, h / 2, r, -Math.PI / 2, Math.PI / 2);
+      pen.fill();
+    };
+    pill(0, style.borderTopColor);
+    pill(line, style.backgroundColor);
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    pen.fillStyle = style.color;
+    const text = element.textContent;
+    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText(text);
+    const inner = h - 2 * line - number('paddingTop') - number('paddingBottom');
+    const base = line + number('paddingTop') + (inner - up - down) / 2 + up;
+    [...text].forEach((letter, n) => {
+      const before = pen.measureText(text.slice(0, n + 1)).width - pen.measureText(letter).width;
+      pen.fillText(letter, line + number('paddingLeft') + before + n * (number('letterSpacing') || 0), base);
+    });
+
+    let [x, y] = [w / 2 + (parseFloat(limb.style.getPropertyValue('--middle')) || 0), h / 2];
+    for (let part = element; part && part !== limb; part = part.offsetParent) {
+      x += part.offsetLeft;
+      y += part.offsetTop;
+    }
+    const [left, top] = [parseFloat(limb.style.left), parseFloat(limb.style.top)];
+    const [ox, oy] = limb.style.transformOrigin.split(' ').map(parseFloat);
+    const old = byElement.get(element);
+    const node = { element, turn: 0, wide: old?.wide ?? 1, tall: old?.tall ?? 1, picture, w: w * big, h: h * big };
+    byElement.set(element, node);
+    return Object.assign(node, { x: left + x, y: top + y, limb: { element: limb, x: left + ox, y: top + oy } });
+  }
+
   // ---- From nodes to the canvas ----
 
-  function paintLarge(node) {
-    const { limb, x, y, box, big, way } = node;
-    if (!node.wide || !node.tall || node.element.matches('.hid')) return;
-    ctx.save();
+  // To a place on a limb, which sways in the wind
+  function goTo({ limb, x, y, element }) {
     ctx.translate(limb.x, limb.y);
     ctx.rotate((((limb.element.turned || 0) + (limb.element.swing || 0)) * Math.PI) / 180);
     ctx.translate(x - limb.x, y - limb.y);
-    ctx.rotate(((node.element.turned || 0) * Math.PI) / 180);
+    ctx.rotate(((element.turned || 0) * Math.PI) / 180);
+  }
+
+  function paintSign(node) {
+    if (node.wide <= 0 || node.tall <= 0) return;
+    ctx.save();
+    goTo(node);
+    ctx.scale(node.wide, node.tall);
+    ctx.drawImage(node.picture, -node.w / 2, -node.h / 2, node.w, node.h);
+    ctx.restore();
+  }
+
+  function paintLarge(node) {
+    const { box, big, way } = node;
+    if (!node.wide || !node.tall || node.element.matches('.hid')) return;
+    ctx.save();
+    goTo(node);
     ctx.scale(big, big);
     ctx.rotate((node.turn * Math.PI) / 180);
     ctx.scale(node.wide, node.tall);
@@ -155,6 +219,11 @@ tree.painter = (stage, world) => {
       largeOnes = [...large].map(([mark, place]) => readLarge(mark, place));
     },
 
+    // The signs need the right font, and to know how large everything is
+    lookAtSigns({ limbs, wide }) {
+      signs = limbs.map(limb => readSign(limb, wide));
+    },
+
     // Puts the canvas where the beanstalk is. Nothing is painted far above the clouds
     place({ k, x, y, high, line }, { across, middle }) {
       const sharp = Math.min(devicePixelRatio || 1, 2.5);
@@ -174,6 +243,7 @@ tree.painter = (stage, world) => {
       ctx.lineCap = ctx.lineJoin = 'round';
       for (const node of nodes) paint(node);
       for (const node of largeOnes) paintLarge(node);
+      for (const node of signs) paintSign(node);
     },
   };
 };

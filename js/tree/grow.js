@@ -1,7 +1,7 @@
 // The first time you see the beanstalk, it grows. Everything follows the tips of the three stalks:
 // a leaf unfolds when the tip has passed the place where it sits, its stem first, and a tendril rolls up.
 // draw.js has noted how far along the stalk each thing sits (data-s), and that decides when it comes.
-// All of it follows one clock, both what is painted (paint.js) and the signs in the page.
+// All of it is painted (paint.js) and follows one clock. Nothing in the page itself changes meanwhile.
 // If a phone cannot keep up, the clock goes slower, so nothing ever comes before the wood it sits on.
 
 tree.grow = (world, { limbs, sprouts }, highest, nodeOf) => {
@@ -112,15 +112,14 @@ tree.grow = (world, { limbs, sprouts }, highest, nodeOf) => {
       const unfold = p => ((leaf.turn = -75 * leaf.way * (1 - p)), (leaf.wide = 0.05 + 0.95 * p), (leaf.tall = p));
       play(unfold, when(marks[n]) + 200, 720, springy);
     });
-    const sign = limbs[i].querySelector('h2 span');
-    play(p => (sign.style.transform = p === 1 ? '' : `scale(${p})`), when(start) - 60, 520, springy);
+    const sign = nodeOf(limbs[i].querySelector('h2 span'));
+    play(p => (sign.wide = sign.tall = p), when(start) - 60, 520, springy);
 
     // And when it has all come up, it sways and comes to rest
     const [upper] = find('.upper');
     const swing = p => {
       upper.turn = p === 0 || p === 1 ? 0 : (i === 1 ? -1.7 : 1.7) * Math.sin(p * 3 * Math.PI) * (1 - p) ** 1.4;
       limbs[i].swing = upper.turn;
-      limbs[i].style.transform = upper.turn ? `rotate(${upper.turn}deg)` : '';
     };
     play(swing, begin + TIME * 0.72, 2400);
   });

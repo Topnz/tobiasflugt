@@ -28,6 +28,7 @@
   let flights = [];
   let arriving;
   let growing = null; // while it grows for the first time (grow.js)
+  let rehearsal = null; // the same growth, before you can see it
   const wind = lessMotion.matches ? null : tree.sway(world);
   const painter = wind && tree.painter(stage, world); // paints it from afar, when you stand still
   let painted = false;
@@ -102,14 +103,18 @@
     if (!painter || painted === now) return;
     painted = now;
     wind.paint(now);
-    if (now) painter.draw();
+    if (now) {
+      painter.lookAtSigns(map);
+      painter.draw();
+    }
     page.classList.toggle('painted', now);
   }
 
   function grown() {
     page.classList.remove('busy');
+    rehearsal?.end();
     growing?.end();
-    growing = null;
+    rehearsal = growing = null;
   }
 
   // Everything that moves has the same clock. If the phone cannot keep up, it all goes slower together
@@ -121,10 +126,11 @@
     if (growing) {
       const time = growing.step(step);
       if (time === null) growing = null;
-      if (time === null || time > 3000) page.classList.remove('busy');
+      if ((time === null || time > 3000) && page.matches('.busy')) page.classList.remove('busy');
       if (time === null || time > 2600) wind.blow(true);
     }
-    wind.move(step / 1000);
+    // The wind holds its breath while the camera moves. Then the phone only has to move a picture
+    if (page.classList.contains('still') && !beside && !climbing) wind.move(step / 1000);
     if (painted && scrollY < stage.offsetHeight) painter.draw();
   }
 
@@ -132,14 +138,17 @@
   const lowest = () => stage.getBoundingClientRect().bottom + scrollY - innerHeight;
   function stand() {
     scrollToY(here ? lowest() : 0);
-    atTop();
+    scrolled();
   }
 
-  // The menu comes back when you have climbed all the way up
-  function atTop() {
-    document.body.classList.toggle('top', scrollY < 60);
+  // While you climb, the bar is only an arrow. And an iPhone shows what is behind the page, both under its own bar and
+  // when you pull the page too far: that is ground below, and sky above
+  function scrolled() {
+    if (!climbing) bar.classList.toggle('compact', !!here && lowest() - scrollY > 48);
+    const behind = scrollY < 0 ? '#121d2b' : '#234a2e';
+    if (root.style.getPropertyValue('--behind') !== behind) root.style.setProperty('--behind', behind);
   }
-  addEventListener('scroll', atTop, { passive: true });
+  addEventListener('scroll', scrolled, { passive: true });
 
   // Before you leave a limb you climb down it, and the camera leaves from the ground
   let climbing = 0;
@@ -228,7 +237,7 @@
 
     stars.classList.toggle('out', !!here);
     bar.hidden = !here;
-    for (const link of bar.children) {
+    for (const link of bar.querySelectorAll('a')) {
       if (here && link.hash === '#' + here.id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
@@ -236,8 +245,10 @@
 
   function go(place, calmly = true) {
     stopClimbing();
+    const grip = swipe;
     swipe = null;
     if (place === here) return;
+    if (place && here && !map.wide) return slideTo(place, grip);
     calmly &&= !lessMotion.matches;
     if (calmly && !place && lowest() - scrollY > 60) return climbDown(() => leave(place, calmly));
     leave(place, calmly);
@@ -245,6 +256,12 @@
 
   function leave(place, calmly) {
     clearTimeout(arriving);
+    endSlide = null;
+    if (beside) {
+      for (const limb of limbs) limb.style.opacity = '';
+      lookBeside(null);
+    }
+    document.body.classList.toggle('flying', calmly);
     grown();
     paint(false);
     wind?.at(null);
@@ -312,6 +329,8 @@
     paint(!here);
     wind?.at(here);
     page.classList.add('still');
+    document.body.classList.remove('flying');
+    scrolled();
     show();
   }
 
@@ -335,35 +354,131 @@
   });
   addEventListener('popstate', () => go(placeOf(location.hash)));
 
-  // ---- From limb to limb with a finger ----
+  // ---- From limb to limb on phones ----
 
-  // The limb follows the finger to the side. Let go, and you are on the next one, or it slides back
+  // The limbs stand beside each other. You slide to the next one at the same height, and it can be seen on the way.
+  // Only the world moves then, and nothing in it, so it is easy for the phone
   let swipe = null;
+  let beside = null; // the limb that is seen beside the one you are at
+  let endSlide = null; // while it slides: ends it at once
   const nextTo = way => limbs[limbs.indexOf(here) + way];
 
+  function lookBeside(limb) {
+    if (beside === limb) return;
+    for (const part of [beside, limb]) if (part) part.style.opacity = '';
+    beside = limb ?? null;
+    page.classList.toggle('sliding', !!limb);
+    const nr = String(limbs.indexOf(limb));
+    for (const part of [...limbs, ...world.querySelectorAll('.part')])
+      part.classList.toggle('beside', part === limb || part.dataset.limb === nr);
+    // Its texts are there already, if they are in the window
+    for (const item of limb && limb !== here ? limb.querySelectorAll('li') : [])
+      item.classList.toggle('seen', item.getBoundingClientRect().bottom > 0);
+  }
+  // The texts of the two limbs would lie on top of each other, so one fades out before the other comes
+  const leaving = part => Math.max(0, 1 - 1.7 * part);
+  const coming = part => Math.max(0, Math.min(1, 1.7 * part - 0.7));
+
+  // From one limb to another. grip is the swipe that began it, if any
+  function slideTo(place, grip) {
+    grown();
+    const last = here;
+    const before = grip?.view ?? view();
+    const way = grip?.way ?? 0;
+    const top = stage.getBoundingClientRect().top;
+    const low = lowest() - scrollY < 48;
+    const sky = document.body.getBoundingClientRect();
+    clearTimeout(arriving);
+    flights.forEach(flight => flight.cancel());
+    endSlide = null;
+    for (const limb of limbs) limb.style.opacity = '';
+
+    lookBeside(place);
+    here = place;
+    mode();
+    const end = settle();
+    // The same height as before, but the ground stays the ground
+    const wanted = scrollY + stage.getBoundingClientRect().top + end.y - top - before.y;
+    scrollToY(low ? lowest() : Math.max(0, Math.min(lowest(), wanted)));
+    lookBeside(last);
+    drawnFor = sizesNow();
+
+    const from = { ...end, x: before.x + way, y: end.y + top + before.y - stage.getBoundingClientRect().top - end.y };
+    const all = Math.abs(end.x - before.x);
+    const left = Math.abs(end.x - from.x);
+    const part = 1 - left / all; // how much of the way the finger has gone
+    const speed = Math.abs(grip?.speed ?? 0);
+    const duration = grip ? Math.min(420, Math.max(220, (left / Math.max(speed, 0.6)) * 1.5)) : 520;
+    const how = { duration, easing: grip ? 'cubic-bezier(0.2, 0.7, 0.3, 1)' : 'cubic-bezier(0.5, 0, 0.2, 1)' };
+    const parts = [0, 0.25, 0.5, 0.75, 1].map(n => part + (1 - part) * n);
+    const newSky = document.body.getBoundingClientRect();
+    flights = [
+      world.animate({ transform: [css(from), css(end)] }, how),
+      last.animate({ opacity: parts.map(leaving) }, { ...how, fill: 'forwards' }),
+      place.animate({ opacity: parts.map(coming) }, how),
+      document.body.animate(
+        { transform: [`translateY(${sky.top - newSky.top}px) scaleY(${sky.height / newSky.height})`, 'none'] },
+        { ...how, pseudoElement: '::before' },
+      ),
+    ];
+    flights[0].onfinish = endSlide = () => {
+      endSlide = null;
+      flights[0].onfinish = null;
+      last.style.opacity = place.style.opacity = '';
+      lookBeside(null);
+      flights.forEach(flight => flight.cancel());
+      flights = [];
+      last.querySelectorAll('.seen').forEach(item => item.classList.remove('seen'));
+      arrive();
+    };
+    if (lessMotion.matches) endSlide();
+  }
+
+  // The limb follows the finger to the side. Let go, and you slide on to the next one, or back
   stage.addEventListener('pointerdown', e => {
     if (swipe && e.pointerId !== swipe.id) return slideBack(); // two fingers want something else
-    if (!here || e.pointerType === 'mouse' || !page.classList.contains('still') || climbing) return;
-    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, view: view(), way: 0, speed: 0, last: e };
+    if (!here || map.wide || e.pointerType === 'mouse' || climbing) return;
+    // You can take hold of it while it still slides
+    const now = new DOMMatrix(getComputedStyle(world).transform).e;
+    endSlide?.();
+    if (!page.classList.contains('still')) return;
+    const at = view();
+    swipe = { id: e.pointerId, x: e.clientX, view: at, begin: now - at.x, way: now - at.x, speed: 0, last: e, going: false };
+    if (Math.abs(swipe.way) < 1) swipe.way = swipe.begin = 0;
+    else follow(swipe.way);
   });
   stage.addEventListener('pointermove', e => {
     if (e.pointerId !== swipe?.id) return;
-    const way = e.clientX - swipe.x;
-    if (!swipe.way && Math.abs(way) < 10) return;
+    if (!swipe.going) {
+      if (Math.abs(e.clientX - swipe.x) < 8) return;
+      swipe.going = true;
+      swipe.x = e.clientX; // from here, so nothing jumps
+      swipe.last = e;
+      return;
+    }
     const time = e.timeStamp - swipe.last.timeStamp;
     if (time > 0) swipe.speed = 0.6 * ((e.clientX - swipe.last.clientX) / time) + 0.4 * swipe.speed;
     swipe.last = e;
-    swipe.way = nextTo(-Math.sign(way)) ? way : way * 0.25; // it holds back when there is no limb on that side
-    world.style.transform = css({ ...swipe.view, x: swipe.view.x + swipe.way });
+    follow(swipe.begin + e.clientX - swipe.x);
   });
+  function follow(way) {
+    const next = nextTo(-Math.sign(way));
+    if (way) lookBeside(next);
+    swipe.way = next ? way : way * 0.25; // it holds back when there is no limb on that side
+    world.style.transform = css({ ...swipe.view, x: swipe.view.x + swipe.way });
+    if (!next) return;
+    const part = Math.min(1, Math.abs(way) / Math.abs(map.places[1].x - map.places[0].x));
+    here.style.opacity = leaving(part);
+    next.style.opacity = coming(part);
+  }
   stage.addEventListener('pointerup', e => {
     if (e.pointerId !== swipe?.id) return;
     const { way, speed } = swipe;
     const to = nextTo(-Math.sign(way));
-    const enough = Math.abs(way) > stage.clientWidth * 0.22 || (Math.abs(way) > 24 && speed * Math.sign(way) > 0.35);
-    if (!way || !to || !enough) return slideBack();
-    swipe = null;
-    visit(to, false);
+    const onward = speed * Math.sign(way); // towards the next limb, or back again
+    const enough = onward > 0.3 || (Math.abs(way) > stage.clientWidth * 0.3 && onward > -0.2);
+    if (way && to && enough) visit(to, false);
+    else slideBack();
   });
   stage.addEventListener('pointercancel', e => {
     if (e.pointerId === swipe?.id) slideBack();
@@ -372,10 +487,22 @@
   function slideBack() {
     const { view, way } = swipe;
     swipe = null;
+    endSlide?.();
     world.style.transform = css(view);
-    if (!way || lessMotion.matches) return;
-    const from = css({ ...view, x: view.x + way });
-    flights = [world.animate({ transform: [from, css(view)] }, { duration: 260, easing: 'ease-out' })];
+    if (!way) return;
+    const how = { duration: 280, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' };
+    const fades = [here, beside].filter(Boolean).map(limb => limb.animate({ opacity: [limb.style.opacity || 1, limb === here ? 1 : 0] }, { ...how, fill: 'forwards' }));
+    flights = [world.animate({ transform: [css({ ...view, x: view.x + way }), css(view)] }, how), ...fades];
+    here.style.opacity = '';
+    flights[0].onfinish = endSlide = () => {
+      endSlide = null;
+      flights[0].onfinish = null;
+      beside?.querySelectorAll('.seen').forEach(item => item.classList.remove('seen'));
+      lookBeside(null);
+      flights.forEach(flight => flight.cancel());
+      flights = [];
+    };
+    if (lessMotion.matches) endSlide();
   }
 
   // ---- Start ----
@@ -444,26 +571,44 @@
   if (!here && !lessMotion.matches) {
     page.classList.add('seed');
     const longEnough = new Promise(done => setTimeout(done, 700));
-    const latest = performance.now() + 1500;
+    const latest = performance.now() + 2000;
+    const grow = () => {
+      const { k, y, line } = view();
+      return tree.grow(world, map, (line - 60 - y) / k, painter.nodeOf);
+    };
     let before = 0;
     let steady = 0;
     let calmBy;
     Promise.race([document.fonts.ready, longEnough]).then(() =>
       requestAnimationFrame(function start(now) {
-        // The canvas already paints, although you cannot see it. When that goes smoothly, the phone is ready
-        const sliding = document.querySelector('nav.moving');
-        if (!sliding) calmBy ??= performance.now() + 400;
+        if (here) return page.classList.remove('seed');
+        const late = performance.now() > latest;
+        if (document.querySelector('nav.moving') && !late) return requestAnimationFrame(start);
+
+        // It grows once quickly where you cannot see it. The first time a phone paints a new kind of thing it needs
+        // a moment to get ready, and that moment must not come in the middle of what you see
+        if (!calmBy) {
+          check();
+          painter.lookAtSigns(map); // now the font is here
+          rehearsal = grow();
+          calmBy = Infinity;
+        }
+        if (rehearsal && !late) {
+          if (rehearsal.step(130) === null) rehearsal = null;
+          before = now;
+          return requestAnimationFrame(start);
+        }
+        // Then it waits until the phone is calm
+        if (calmBy === Infinity) calmBy = performance.now() + 400;
         steady = now - before < 40 ? steady + 1 : 0;
         before = now;
-        const waiting = sliding || (steady < 4 && performance.now() < calmBy);
-        if (waiting && performance.now() < latest) return requestAnimationFrame(start);
+        if (steady < 4 && performance.now() < calmBy && !late) return requestAnimationFrame(start);
+
         check();
-        if (!here) {
-          const { k, y, line } = view();
-          page.classList.add('busy');
-          growing = tree.grow(world, map, (line - 60 - y) / k, painter.nodeOf);
-          painter.draw();
-        }
+        grown();
+        page.classList.add('busy');
+        growing = grow();
+        painter.draw();
         page.classList.remove('seed');
       }),
     );

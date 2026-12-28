@@ -258,12 +258,15 @@
 
   if (here) wind?.blow(false);
 
-  // The first time, it all grows up from the ground (grow.js). It waits for the font, because that may move things
+  // The first time, it all grows up from the ground (grow.js). It waits for the font, because that may move things,
+  // and for the mark in the menu to slide here (menu.js), because the browser cannot do both smoothly at once
   if (!here && !lessMotion.matches) {
     page.classList.add('seed');
     const longEnough = new Promise(done => setTimeout(done, 700));
+    const latest = performance.now() + 1500;
     Promise.race([document.fonts.ready, longEnough]).then(() =>
-      requestAnimationFrame(() => {
+      requestAnimationFrame(function start() {
+        if (document.querySelector('nav.moving') && performance.now() < latest) return requestAnimationFrame(start);
         check();
         page.classList.remove('seed');
         if (here) return;

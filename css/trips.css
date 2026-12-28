@@ -12,8 +12,6 @@
   background: var(--ink);
 }
 .trips footer {
-  --sky: #15212e, #28425f 40%, #7c6377 72%, #d98a62; /* sunset */
-  --soil: #1a1f2c;
   margin: 0;
 }
 

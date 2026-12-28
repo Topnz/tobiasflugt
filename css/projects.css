@@ -5,8 +5,6 @@
   inset: 0 0 auto;
 }
 .wide footer {
-  --sky: #14283a, #15526b 45%, #3f9391 85%, #86c4a4; /* early morning */
-  --soil: #1c3a2c;
   margin: 0;
 }
 .grid {

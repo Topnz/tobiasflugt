@@ -7,6 +7,8 @@
 
 :root {
   --ink: #15212e;
+  --pick: #fff; /* what is chosen, and the countries visited */
+  --sun: #f4bd3a; /* the plane, the patch and PostalPrint */
   --soft: #55626f;
   --line: #d9dee3;
   --bark: #4b6b3c;
@@ -23,30 +25,93 @@ a:hover { text-decoration-thickness: 2px; }
 h1, h2, h3 { line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
 p { text-wrap: pretty; }
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(menu) { display: none; }
+::view-transition-new(menu) { animation: none; }
+
+/* The page stops at its own top and bottom. If a browser still gives way, the colour behind it matches */
+html { overscroll-behavior-y: none; background: var(--behind, #fff); }
+
+/* For screen readers only */
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* Menu and footer */
-header, footer { padding: 1.25rem var(--column); }
-header, nav, footer { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; }
-header { justify-content: space-between; }
-header a, footer a { padding: .4rem 0; }
-header a { text-decoration: none; }
-header a:hover, header [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
-.name { font-weight: 700; }
-footer { margin-top: clamp(4rem, 10vw, 8rem); border-top: 1px solid var(--line); }
+nav [aria-current], nav [aria-current]:hover { background: var(--pick); color: var(--ink); transition: none; }
+nav i { transform-origin: left; position: absolute; z-index: -1; top: .3rem; bottom: .3rem; border-radius: 99px; background: var(--pick); } /* slides here from the last page */
+nav.moving [aria-current] { background: none; color: #fff; }
+nav.moving .left { background: none; color: var(--ink); }
+nav::after { content: ""; position: absolute; inset: auto 1.4rem 0; height: 2px; border-radius: 2px; background: var(--pick); transform: scaleX(0); transform-origin: left; } /* how far down the page */
+.icon { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+a:hover > .icon { transform: translateY(-2px) rotate(-8deg); }
+nav .icon { display: none; }
+footer { margin-top: clamp(1.5rem, 4vw, 2.5rem); padding-bottom: 1rem; overflow: clip; color: var(--soft); font-size: .95rem; }
+.land { position: relative; display: grid; grid-auto-flow: column; justify-content: center; gap: clamp(1rem, 3.4vw, 3.25rem); padding-top: 5.25rem; }
+.scene { display: block; width: calc(var(--w, 182) * min(1px, .26vw)); overflow: visible; fill: none; stroke: var(--ground, #9aa7b2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.scene.far-off { display: none; } /* phones show Antarctica, Europe and Africa */
+@media (min-width: 44rem) { .scene.far-off { display: block; } }
+.land .lander { position: absolute; bottom: 3.25rem; left: calc(50% + 9rem); width: 1.75rem; fill: var(--sun); stroke: none; }
+.flying .lander { top: 0; bottom: auto; left: 0; offset-rotate: auto; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; margin-top: .75rem; padding-inline: var(--edge); }
+.links a { display: flex; align-items: center; gap: .4em; padding: .4rem 0; text-decoration: none; }
+.links a:hover { color: var(--ink); }
+.trips footer { margin: 0; }
+.front footer { margin: 0; color: #fff; }
+.front { --ground: rgb(255 255 255 / .85); }
+.forest footer, .forest .links a:hover { color: #fff; }
+.forest { --ground: #8cc067; }
+.front .links a:hover { text-decoration: underline; text-underline-offset: .3em; }
 
-/* Front page: one photo, one name */
-.front { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; color: #fff;
-  background: linear-gradient(rgb(25 40 60 / .55), rgb(25 40 60 / .22) 55%, rgb(15 20 25 / .6)), #5b6670 url("pictures/forside.webp") 70% 60% / cover no-repeat; }
-.front header, .front footer { padding-inline: var(--edge); }
-.front header { justify-content: flex-end; }
-.front main { flex: 1; padding: clamp(1.5rem, 7vh, 5rem) var(--edge) 2rem; }
-.front h1 { font-size: clamp(3.1rem, 9vw, 7.5rem); font-weight: 800; line-height: .95; letter-spacing: -.04em; }
-.front p { margin-top: clamp(1.25rem, 2.5vw, 2rem); max-width: 24em; font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.4; }
-.front footer { margin: 0; border: 0; }
+@media (min-width: 34rem) { nav .icon { display: block; } }
+@media (max-width: 26rem) { .links { gap: 0 1rem; } .links .icon { display: none; } }
+header { position: sticky; top: 0; z-index: 9; display: flex; justify-content: center; padding: clamp(.75rem, 2vw, 1.25rem) .5rem; pointer-events: none; view-transition-name: menu; }
+nav { position: relative; display: flex; padding: .3rem; border-radius: 99px; background: rgb(21 33 46 / .78); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 6px 24px rgb(10 20 35 / .22), inset 0 0 0 1px rgb(255 255 255 / .12); pointer-events: auto; }
+nav a { display: flex; align-items: center; gap: .45em; padding: .5rem clamp(.42rem, 2.5vw, 1.25rem); border-radius: 99px; color: #fff; font-size: clamp(.9rem, 3.6vw, 1.05rem); font-weight: 600; line-height: 1.5; white-space: nowrap; text-decoration: none; transition: background .2s; }
+nav a:hover { background: rgb(255 255 255 / .16); }
 
-/* On a wide screen the name stands beside the hiker */
-@media (min-aspect-ratio: 5/4) {
-  .front main { margin-right: 42%; padding-right: 0; }
-  .front h1 { font-size: clamp(2.75rem, 8vw, 7.5rem); }
+/* Front page: Tobias on the rocks, looking at one of four places. From the back: the view, the name, the view again from its
+   ridge and down, and the rocks. The name never moves. Each view is placed so that its ridge fits under the name */
+.front { --window: max(100svh, 34rem); --high: max(var(--window) - 2.5rem, 66.8vw); --low: 10rem; /* how tall the rocks' photo is, and how far it is lifted */
+  --size: min(21.5vw, var(--window) * .11); --top: max(4.7rem, var(--window) * .4 - var(--size) * 2.5); --foot: calc(var(--top) + var(--size) * 2.5); /* the name, and the line it stands on */
+  position: relative; height: 100vh; height: 100svh; min-height: 34rem; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; background: #07090d; color: #fff; }
+.front header { position: absolute; inset: 0 0 auto; }
+.front::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: linear-gradient(transparent calc(100% - max(6.5rem, var(--low) + 2.5rem)), #07090d calc(100% - max(4rem, var(--low) + .1rem))), url("pictures/forgrund.webp") 0 calc(100% - var(--low)) / auto var(--high) no-repeat; background-size: cover, auto var(--high); }
+.front footer { z-index: 2; position: relative; }
+.front h1 { position: absolute; inset: var(--top) 0 auto; text-align: center; font-size: var(--size); font-weight: 800; line-height: .86; letter-spacing: -.045em; white-space: nowrap; }
+.front h1 span { display: block; }
+
+/* A view. ridge: how far down the photo the ridge is. under: how far below the name it stands, in letters. zoom: the size, and never too small to reach the top */
+.view { --line: calc(var(--foot) + (var(--under) + var(--more, .16)) * var(--size)); --tall: max(var(--high) * var(--zoom), var(--line) / var(--ridge));
+  position: absolute; inset: 0; background: var(--small) var(--side) calc(var(--line) - var(--ridge) * var(--tall)) / auto var(--tall) no-repeat; transition: opacity .7s; }
+.view.ridge { -webkit-mask: var(--edge-of) var(--side) calc(var(--line) - var(--ridge) * var(--tall)) / auto var(--tall) no-repeat; mask: var(--edge-of) var(--side) calc(var(--line) - var(--ridge) * var(--tall)) / auto var(--tall) no-repeat; }
+.view.away { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .view { transition: none; } }
+@media (min-width: 48.01rem) { .view { background-image: var(--photo); } }
+.chile { --photo: url("pictures/steder/chile.webp"); --small: url("pictures/steder/chile-lille.webp"); --edge-of: url("pictures/steder/chile-kant.webp"); --ridge: .36; --zoom: 1.22; --side: 30%; --under: .27; --sky: #077fd2; }
+.nuuk { --photo: url("pictures/steder/nuuk.webp"); --small: url("pictures/steder/nuuk-lille.webp"); --edge-of: url("pictures/steder/nuuk-kant.webp"); --ridge: .375; --zoom: 1.15; --side: 45%; --under: .2; --sky: #8bb3e8; }
+.rio { --photo: url("pictures/steder/rio.webp"); --small: url("pictures/steder/rio-lille.webp"); --edge-of: url("pictures/steder/rio-kant.webp"); --ridge: .47; --zoom: 1; --side: 44%; --under: .34; --sky: #7a7c96; }
+.victoria-falls { --photo: url("pictures/steder/victoria-falls.webp"); --small: url("pictures/steder/victoria-falls-lille.webp"); --edge-of: url("pictures/steder/victoria-falls-kant.webp"); --ridge: .54; --zoom: 1; --side: 30%; --under: .34; --sky: #529fd5; }
+
+.places { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem; margin-top: .6rem; padding: 0 .4rem; }
+.places[hidden] { display: none; }
+.places i { position: absolute; border-radius: 99px; background: var(--pick); }
+.places.sliding i { transition: .42s cubic-bezier(.3, .1, .2, 1); transition-property: left, top, width, height; }
+.places button { position: relative; padding: .35rem clamp(.38rem, 1.7vw, .8rem); border: 0; border-radius: 99px; background: none; color: rgb(255 255 255 / .8); font-family: inherit; font-size: clamp(.76rem, 3.4vw, .92rem); font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer; transition: background .2s, color .42s; }
+.places button:hover { background: rgb(255 255 255 / .16); color: #fff; }
+.places [aria-pressed="true"], .places [aria-pressed="true"]:hover { background: none; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .places.sliding i { transition: none; } }
+
+@media (min-aspect-ratio: 1/1) {
+  .front { --high: max(var(--window) + 1rem, 66.8vw); --low: 7rem; --size: 10.6vw; --more: 0; --deep: 1.2; --foot: calc(var(--window) * .42); --top: calc(var(--foot) - var(--size) * .78); }
+  .front h1 span { display: inline; }
+}
+@media (min-aspect-ratio: 9/5) { .front { --low: 3.5rem; } }
+/* The name hides behind the mountains or the trees while the view changes, and comes up again in the same place */
+@media (prefers-reduced-motion: no-preference) {
+  .front h1 { transition: transform 1.3s cubic-bezier(.2, .75, .25, 1); }
+  .front h1.down { transform: translateY(calc(var(--size) * var(--deep, 3) + var(--high) * .22)); visibility: hidden; transition: transform .55s cubic-bezier(.6, 0, .9, .5), visibility 0s .55s; }
 }
 
 /* The other pages */
@@ -54,37 +119,158 @@ footer { margin-top: clamp(4rem, 10vw, 8rem); border-top: 1px solid var(--line);
 .page h1 { font-size: clamp(2.6rem, 7vw, 4.75rem); font-weight: 800; letter-spacing: -.035em; }
 .page h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; }
 .intro { margin-top: 1rem; max-width: 32em; font-size: 1.25rem; line-height: 1.5; }
-.item { margin-top: clamp(3.5rem, 9vw, 6.5rem); }
-.item img { margin-bottom: 1.5rem; }
-.item.shot img { border: 1px solid var(--line); }
-.text p { max-width: 36em; }
-.text p + p { margin-top: 1em; }
 .meta { margin-top: .35rem; color: var(--soft); font-size: 1rem; line-height: 1.45; }
-.item .text { margin-top: .75rem; }
+
+/* Projects: two and two, each in its own colour, all pictures in the same shape */
+.wide header { position: fixed; inset: 0 0 auto; }
+.wide footer { margin: 0; }
+.grid { display: grid; }
+.card { display: flex; flex-direction: column; padding: clamp(2.5rem, 5vw, 4.5rem) var(--edge); color: #fff; view-timeline: --card; }
+.card:first-child { padding-top: 6.5rem; }
+.maerker { background: #2d5a3a; }
+.stopscrolling { background: #7f1512; }
+.crowdcontrol { background: #15607a; }
+.postalprint { background: var(--sun); color: var(--ink); }
+.photo { position: relative; display: block; margin-bottom: 2.25rem; color: var(--ink); text-decoration: none; }
+.photo img { border-radius: 12px; aspect-ratio: 3 / 2; object-fit: cover; box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / .28); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.card:hover .photo img { transform: translateY(-6px) rotate(-1deg); }
+.card h2 { font-size: clamp(2.1rem, 4.5vw, 3.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; }
+.card p { max-width: 32em; font-size: clamp(1.05rem, 1.5vw, 1.15rem); }
+.card .meta { margin: .4rem 0 .9rem; color: inherit; font-weight: 600; }
+.card .meta ~ p + p { margin-top: .6rem; }
+
+.sticker { position: absolute; right: -.5rem; bottom: -1.5rem; width: clamp(6rem, 11vw, 8.5rem); filter: drop-shadow(0 .4rem .8rem rgb(0 0 0 / .35)); }
+.patch { fill: var(--sun); rotate: 10deg; }
+.patch .stitch { fill: none; stroke: #2d5a3a; stroke-width: 3; stroke-dasharray: 7 5.09; transform-origin: center; }
+.patch text { fill: var(--ink); font-size: 24px; font-weight: 800; letter-spacing: -.04em; text-anchor: middle; }
+.patch .small { font-size: 11.5px; font-weight: 600; letter-spacing: 0; }
+.lock { fill: #fff; }
+.lock rect { fill: #c4201c; }
+.lock path { fill: none; stroke: #c4201c; stroke-width: 8; stroke-linecap: round; }
+.lock .hole { stroke: #fff; stroke-width: 5; }
+@property --people { syntax: "<integer>"; inherits: false; initial-value: 4152; }
+.crowd, .post { width: 12.5rem; padding: .8rem 1rem; border-radius: 12px; background: #fff; font-size: .95rem; line-height: 1.35; }
+.crowd span::after { counter-reset: people var(--people); content: counter(people) " af 4000"; }
+.crowd span { display: block; font-variant-numeric: tabular-nums; }
+.crowd i { display: block; height: .5rem; margin-top: .45rem; border-radius: 9px; background: #d5281f; transform-origin: left; }
+.post { padding: 0; overflow: hidden; border-radius: 4px; background: none; border-top: 5px solid var(--ink); }
+.post div { padding: .7rem .9rem .8rem; background: #fff; }
+
+@media (min-width: 44rem) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .card:nth-child(2) { padding-top: 6.5rem; }
+}
+
+/* Each sticker plays once when it comes into view, and again when you point at the project */
+@media (prefers-reduced-motion: no-preference) {
+  .stitch, .shackle, .crowd span::after, .crowd i, .post div { animation: var(--play) 1.8s ease-out both; }
+  .stitch { --play: stitch; }
+  .shackle { --play: shut; }
+  .crowd span::after { --play: count; }
+  .crowd i { --play: fill; }
+  .post div { --play: print; }
+  .card:hover .stitch { --play: stitch2; }
+  .card:hover .shackle { --play: shut2; }
+  .card:hover .crowd span::after { --play: count2; }
+  .card:hover .crowd i { --play: fill2; }
+  .card:hover .post div { --play: print2; }
+  @supports (animation-timeline: view()) {
+    .card:not(:first-child):not(:hover) :is(.stitch, .shackle, .crowd i, .post div), .card:not(:first-child):not(:hover) .crowd span::after { animation-timeline: --card; animation-range: entry 20% entry 85%; }
+    @media (min-width: 44rem) { .card:nth-child(2):not(:hover) .shackle { animation-timeline: auto; animation-range: normal; } }
+  }
+}
+@keyframes stitch { from { transform: rotate(-200deg); } }
+@keyframes shut { 0%, 45% { transform: translateY(-13px); } 65% { transform: translateY(2px); } 75% { transform: none; } }
+@keyframes count { from { --people: 2500; } }
+@keyframes fill { from { transform: scaleX(.63); background: #2f9e5b; } 75% { background: #f08a00; } }
+@keyframes print { from { transform: translateY(-100%); } }
+@keyframes stitch2 { from { transform: rotate(-200deg); } }
+@keyframes shut2 { 0%, 45% { transform: translateY(-13px); } 65% { transform: translateY(2px); } 75% { transform: none; } }
+@keyframes count2 { from { --people: 2500; } }
+@keyframes fill2 { from { transform: scaleX(.63); background: #2f9e5b; } 75% { background: #f08a00; } }
+@keyframes print2 { from { transform: translateY(-100%); } }
+
+/* Trips: one photo each. One line runs through them all, and a plane draws it while you scroll */
+.trips header { position: fixed; inset: 0 0 auto; z-index: 9; }
+.trips main { display: grid; background: var(--ink); }
+.trips footer { margin: 0; }
+.map { position: relative; grid-column: 1 / -1; padding: 6rem var(--edge) clamp(1.5rem, 4vw, 3rem); color: #fff; text-align: center; }
+.map svg { display: block; width: min(100%, 90rem, calc((100svh - 11rem) * 2.3)); min-width: min(100%, 38rem); margin: 0 auto; }
+.map p { margin-top: 1.25rem; font-size: 1.1rem; font-weight: 600; }
+#world { fill: #22354a; stroke: #6f8497; stroke-width: 1.2; stroke-linejoin: round; }
+.seen { fill: var(--pick); stroke: var(--ink); }
+#world path { transition: fill .15s; }
+#world .on { fill: #a9dcf2; }
+.map .name { position: absolute; z-index: 2; margin: 0; padding: .3rem .8rem; border-radius: 99px; background: #fff; color: var(--ink); font-size: 1rem; line-height: 1.4; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - .9rem)); box-shadow: 0 .3rem 1rem rgb(0 0 0 / .4); }
+.map .name[hidden] { display: none; }
+.via { fill: #94a3b1; stroke: var(--ink); }
+.seen circle { stroke-width: .8; }
+.map .europe { margin-top: 1.5rem; border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / .15); }
+.europe use { stroke-width: .6; }
+.plain { background: linear-gradient(#1b7f9c, #0c3f63); }
+.plain::before { content: none; }
+.trip { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(88svh, 46rem); padding: 7rem var(--edge) clamp(1.75rem, 3vw, 2.5rem); overflow: clip; /* hidden would stop the scroll animation */ color: #fff; }
+.trip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.trip::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgb(12 20 32 / .05) 20%, rgb(12 20 32 / .82)); }
+.trip > div { position: relative; z-index: 1; }
+.words { max-width: 32rem; }
+.trip h2 { font-size: clamp(2.1rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.02; letter-spacing: -.035em; }
+.trip p { margin-top: .75rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.45; }
+.trip .when { margin: 0 0 .4rem; font-size: 1rem; font-weight: 600; }
+.line { margin: 2.25rem calc(var(--edge) * -1) 0; view-timeline: --line; }
+.draw { padding-inline: var(--edge); }
+.draw svg { display: block; width: min(100%, calc(var(--w) * .085rem)); overflow: visible; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.draw p { position: absolute; margin: 0; display: flex; justify-content: space-between; width: min(100%, calc(var(--w) * .085rem)); font-size: 1rem; font-weight: 700; }
+.plane { display: none; position: absolute; bottom: 0; left: -2rem; width: 2.25rem; fill: var(--sun); }
+
+@media (min-width: 44rem) { .map .europe { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .seen > * { animation: visit .5s calc(.3s + var(--i) * 45ms) backwards; }
+}
+@keyframes visit { from { fill: #22354a; } }
+
+@media (min-width: 60rem) {
+  .trips main { grid-template-columns: 1fr 1fr; }
+  .big { grid-column: 1 / -1; min-height: min(92svh, 54rem); }
+  .big h2 { font-size: clamp(3.5rem, 6vw, 5rem); }
+}
 
 /* CV: a trunk that grows down the page, with a branch for each thing */
-.tree { --reach: 2.25rem; position: relative; list-style: none; margin-top: clamp(2.5rem, 6vw, 4rem); padding: 2rem 0 3rem; view-timeline: --tree; }
-.tree::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; border-radius: 3px; background: var(--bark); transform-origin: top; }
-.tree li { position: relative; padding: 0 0 3.25rem calc(var(--reach) + 1rem); }
-.tree li::before { content: ""; position: absolute; top: -1.6rem; left: 0; width: var(--reach); height: 2.5rem; border: solid var(--bark); border-width: 0 0 3px 3px; border-bottom-left-radius: 2.25rem; }
-.tree h2 { margin: .1rem 0 .4rem; }
-.tree li > p { max-width: 24em; }
-.tree .when { color: var(--bark); font-weight: 700; }
+.forest { background: linear-gradient(#121d2b, #14384c 35%, #1d5145 68%, #234a2e); color: #fff; }
+.forest h1 { max-width: 9em; font-size: clamp(2rem, 11vw, 4.75rem); line-height: 1; }
+.tree { --reach: clamp(.7rem, 5vw, 1.5rem); --mark: clamp(2.5rem, 14vw, 3.5rem); --leaf: #8cc067; position: relative; list-style: none; margin-top: clamp(3rem, 7vw, 5rem); padding: 2rem 0 3rem; view-timeline: --tree; }
+.tree::before { content: ""; position: absolute; top: 0; bottom: 0; left: -5px; width: 12px; background: var(--leaf); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin: top; } /* thicker with the years */
+.tree li { position: relative; min-height: 8rem; padding: 0 0 3.5rem calc(var(--reach) + var(--mark) + 1rem); }
+.tree li::before { content: ""; position: absolute; top: -1.6rem; left: 0; width: var(--reach); height: 2.75rem; border: solid var(--leaf); border-width: 0 0 4px 4px; border-bottom-left-radius: 2.25rem; }
+.tree h2 { margin: .1rem 0 .4rem; font-size: clamp(1.25rem, 6.6vw, 1.75rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+.tree li > p { max-width: 24em; hyphens: auto; overflow-wrap: anywhere; }
+.tree .when { color: rgb(255 255 255 / .72); font-weight: 700; }
+.mark { position: absolute; top: calc(1.05rem - var(--mark) / 2); left: var(--reach); width: var(--mark); padding: calc(var(--mark) * .14); border: 3px solid var(--leaf); border-radius: 50%; background: #12303a; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; transition: background .25s, stroke .25s, rotate .35s cubic-bezier(.3, 1.6, .5, 1); }
+.tree li:hover .mark { background: var(--pick); stroke: var(--ink); rotate: -10deg; }
+.leaves { position: absolute; top: -2.6rem; left: .1rem; width: 2rem; overflow: visible; fill: #6fae4c; }
+.tree li:nth-child(3n) .leaves { fill: #a9cf6a; }
 
-.ask { margin-top: 1rem; font-size: 1.25rem; }
+.roots { display: block; width: 133px; margin-top: -1px; margin-left: calc(1px - 66.5px); overflow: visible; fill: #8cc067; } /* the trunk is as wide at the top of this as at the end of the tree */
+.roots .hill { fill: #3f7a45; }
+.roots .grass { fill: none; stroke: #a9cf6a; stroke-width: 2.5; stroke-linecap: round; }
+.ask { margin-top: clamp(2.5rem, 5vw, 3.5rem); font-size: 1.25rem; }
 
 @media (min-width: 48rem) {
   .ask { text-align: center; }
-  .item .words { display: grid; grid-template-columns: 2fr 3fr; column-gap: 3rem; }
-  .item .text { margin-top: 0; }
-
-  .tree { --reach: 5rem; }
-  .tree::before { left: calc(50% - 1.5px); }
-  .tree li { width: 50%; margin-left: 50%; padding: 0 0 2rem calc(var(--reach) + 1.25rem); }
-  .tree li::before { left: -1.5px; }
-  .tree li:nth-child(even) { margin-left: 0; padding: 0 calc(var(--reach) + 1.25rem) 2rem 0; text-align: right; }
+  .roots { width: 200px; margin: -1px auto 0; }
+  .forest h1, .forest .intro { max-width: none; text-align: center; }
+  .forest h1 { max-width: 11em; margin-inline: auto; }
+  .tree { --reach: clamp(1.75rem, 4vw, 3rem); --mark: clamp(4rem, 7vw, 5.5rem); --side: calc((100% - min(100vw - 4rem, 68rem)) / 2); margin-inline: var(--side); }
+  .tree h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+  .tree::before { left: calc(50% - 9px); width: 18px; }
+  .tree li { width: 50%; margin-left: 50%; padding: 0 0 2.5rem calc(var(--reach) + var(--mark) + 1.5rem); }
+  .tree li::before { left: -2px; }
+  .leaves { width: 2.75rem; top: -3.1rem; }
+  .tree li:nth-child(even) { margin-left: 0; padding: 0 calc(var(--reach) + var(--mark) + 1.5rem) 2.5rem 0; text-align: right; }
   .tree li:nth-child(even) > p { margin-left: auto; }
-  .tree li:nth-child(even)::before { left: auto; right: -1.5px; border-width: 0 3px 3px 0; border-radius: 0 0 2.25rem 0; }
+  .tree li:nth-child(even)::before { left: auto; right: -2px; border-width: 0 4px 4px 0; border-radius: 0 0 2.25rem 0; }
+  .tree li:nth-child(even) .mark { left: auto; right: var(--reach); }
+  .tree li:nth-child(even) .leaves { left: auto; right: .1rem; transform: scaleX(-1); }
 }
 
 /* Browsers that cannot follow the scrolling show the whole tree at once */
@@ -93,10 +279,50 @@ footer { margin-top: clamp(4rem, 10vw, 8rem); border-top: 1px solid var(--line);
     .tree::before { animation: grow linear both; animation-timeline: --tree; animation-range: entry-crossing 25vh entry-crossing 100%; }
     .tree li { view-timeline: --branch; }
     .tree li::before { animation: sprout linear both; animation-timeline: --branch; animation-range: entry-crossing 12vh entry-crossing 24vh; }
-    .tree li > * { animation: appear linear both; animation-timeline: --branch; animation-range: entry-crossing 14vh entry-crossing 28vh; }
+    .tree li > :not(svg) { animation: appear linear both; animation-timeline: --branch; animation-range: entry-crossing 14vh entry-crossing 28vh; }
+    .tree li > svg { animation: pop linear both; animation-timeline: --branch; animation-range: entry-crossing 16vh entry-crossing 30vh; }
     .tree li:last-child::before, .tree li:last-child > * { animation: none; }
   }
 }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .line { --from: 6%; --to: 46%; }
+    .draw { animation: draw linear both; animation-timeline: --line; animation-range: cover var(--from) cover var(--to); }
+    .plane { display: block; animation: fly linear both; animation-timeline: --line; animation-range: cover var(--from) cover var(--to); }
+    @media (min-width: 60rem) { .left .line { --to: 27%; } .right .line { --from: 27%; --to: 48%; } }
+    .trip:last-child .line { --from: 3%; --to: 16%; } /* the page ends here, so it must finish early */
+    @media (min-width: 60rem) { .trip:nth-last-child(2) .line { --from: 2%; --to: 8%; } .trip:last-child .line { --from: 8%; --to: 15%; } }
+  }
+}
+@keyframes draw { from { clip-path: inset(-3rem 100% -3rem 0); } to { clip-path: inset(-3rem 0 -3rem 0); } }
+@keyframes fly { from { left: -2rem; } to { left: calc(100% + .5rem); } }
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes sprout { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes pop { from { scale: 0; } 75% { scale: 1.12; } }
 @keyframes appear { from { opacity: 0; } }
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    nav::after { animation: read linear both; animation-timeline: scroll(root); }
+  }
+}
+@keyframes read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The flight in flight.js, which takes over from the straight lines */
+.trips main { position: relative; }
+.sky { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: clip; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.pilot { position: absolute; top: 0; left: 0; z-index: 4; width: 2.5rem; fill: var(--sun); filter: drop-shadow(0 2px 5px rgb(0 0 0 / .45)); pointer-events: none; }
+.fly { overflow-x: clip; }
+.fly .trip > div { z-index: 3; }
+.fly .draw { animation: none; }
+.fly .far, .fly .plane { display: none; }
+@media (prefers-reduced-motion: reduce) { .pilot { display: none; } }
+
+/* The play button stays in the corner of the window until the trips end */
+.play { position: sticky; bottom: 1.25rem; z-index: 5; grid-column: 1 / -1; justify-self: end; display: flex; align-items: center; gap: .5em; height: 3rem; margin: -4.25rem 1.25rem 1.25rem; padding: 0 1.25rem 0 1rem; border: 0; border-radius: 99px; background: var(--pick); color: var(--ink); font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; box-shadow: 0 .4rem 1.4rem rgb(0 0 0 / .4); transition: opacity .4s; }
+.play .icon { width: 1.3em; height: 1.3em; fill: currentColor; stroke-width: 2.4; }
+.play path[d*="a7 7"] { fill: none; }
+.play:hover .icon { transform: none; }
+.play.playing { padding: 0 .85rem; opacity: .55; }
+.play.playing span { display: none; }
+.play.playing:hover, .play.playing:focus-visible { opacity: 1; }

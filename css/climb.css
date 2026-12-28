@@ -49,7 +49,7 @@
   margin-top: calc(-3.1rem - 2 * clamp(0.75rem, 2vw, 1.25rem)); /* up behind the menu */
 }
 .climb.close .ask {
-  padding-top: 1.5rem;
+  display: none;
 }
 .climb.whole .ask {
   order: -1;

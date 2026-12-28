@@ -57,7 +57,7 @@
   const views = { Verden: { x: 170, y: -105, wide: 2230 }, Europa: { x: 1050, y: 148, wide: 455 } };
   const CLOSEST = 130;
   let now = views.Verden;
-  let flight = 0;
+  let gliding = 0; // the next step of a movement, or 0
 
   const buttons = document.createElement('div');
   buttons.className = 'views-of-map';
@@ -105,13 +105,13 @@
 
   function fly(to) {
     hideName();
-    cancelAnimationFrame(flight);
+    cancelAnimationFrame(gliding);
     const from = now;
     if (lessMotion.matches || from.wide === to.wide) return place(to);
 
     let part = 0;
     let last = performance.now();
-    flight = requestAnimationFrame(function step(time) {
+    gliding = requestAnimationFrame(function step(time) {
       part = Math.min(1, part + Math.min(Math.max(time - last, 0), 40) / 900);
       last = time;
       if (part === 1) return place(to);
@@ -119,7 +119,7 @@
       const wide = from.wide * (to.wide / from.wide) ** e; // the same speed all the way in
       const far = (wide - from.wide) / (to.wide - from.wide);
       place({ x: from.x + (to.x - from.x) * far, y: from.y + (to.y - from.y) * far, wide });
-      flight = requestAnimationFrame(step);
+      gliding = requestAnimationFrame(step);
     });
   }
 
@@ -148,7 +148,7 @@
 
   // The place that was taken stays under the fingers
   function drag() {
-    flight = 0;
+    gliding = 0;
     if (!fingers.size) return;
     const { u, v, apart } = hold();
     const wide = fingers.size > 1 && grip.apart ? (grip.wide * grip.apart) / Math.max(apart, 1) : grip.wide;
@@ -159,8 +159,8 @@
 
   svg.addEventListener('pointerdown', e => {
     if (!phone.matches || fingers.size > 1) return;
-    cancelAnimationFrame(flight);
-    flight = 0;
+    cancelAnimationFrame(gliding);
+    gliding = 0;
     if (!fingers.size) moved = false;
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, from: [e.clientX, e.clientY] });
     svg.setPointerCapture(e.pointerId);
@@ -175,7 +175,7 @@
     if (!moved) take();
     moved = true;
     hideName();
-    flight ||= requestAnimationFrame(drag);
+    gliding ||= requestAnimationFrame(drag);
   });
   svg.addEventListener('pointerup', e => {
     if (!fingers.delete(e.pointerId)) return;
@@ -202,7 +202,7 @@
   });
 
   function fit() {
-    cancelAnimationFrame(flight);
+    cancelAnimationFrame(gliding);
     fingers.clear();
     hideName();
     press('Verden');

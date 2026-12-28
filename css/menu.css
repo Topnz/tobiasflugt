@@ -61,7 +61,7 @@ nav i {
   bottom: 0.3rem;
   border-radius: 99px;
   background: var(--pick);
-} /* slides here from the last page */
+}
 nav.moving [aria-current] {
   background: none;
   color: #fff;
@@ -81,7 +81,7 @@ nav::after {
   background: var(--pick);
   transform: scaleX(0);
   transform-origin: left;
-} /* how far down the page */
+}
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     nav::after {

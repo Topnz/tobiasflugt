@@ -24,21 +24,18 @@
     if (swipe) return slideBack(); // two fingers want something else
     if (e.pointerType !== 'touch' || !e.isPrimary || leaving || here < 0) return;
     if (e.clientX < EDGE || e.clientX > innerWidth - EDGE || taken(e.target)) return;
-    swipe = { id: e.pointerId, x: e.clientX, way: 0, speed: 0, last: e, going: false };
+    swipe = { id: e.pointerId, x: e.clientX, way: 0, going: false };
   });
 
   addEventListener('pointermove', e => {
     if (e.pointerId !== swipe?.id) return;
     if (!swipe.going) {
       const way = e.clientX - swipe.x;
-      if (!sideways || Math.abs(way) < 10) return;
+      if (!finger.sideways || Math.abs(way) < 10) return;
       Object.assign(swipe, { going: true, x: swipe.x + 10 * Math.sign(way) }); // from here, so nothing jumps
       fetch(pageAt(way).href).catch(() => {}); // so it is here when you let go
       document.documentElement.classList.add('swiping');
     }
-    const time = e.timeStamp - swipe.last.timeStamp;
-    if (time > 0) swipe.speed = 0.6 * ((e.clientX - swipe.last.clientX) / time) + 0.4 * swipe.speed;
-    swipe.last = e;
     swipe.way = e.clientX - swipe.x;
     if (!lessMotion.matches) move(swipe.way * 0.5);
   });
@@ -47,8 +44,8 @@
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, letGo);
   function letGo(e) {
     if (e.pointerId !== swipe?.id) return;
-    const { way, speed } = swipe;
-    const onward = speed * Math.sign(way); // towards the next page, or back again
+    const { way } = swipe;
+    const onward = finger.speed * Math.sign(way); // towards the next page, or back again
     const enough = (Math.abs(way) > 20 && onward > 0.25) || (Math.abs(way) > innerWidth * 0.18 && onward > -0.2);
     if (!enough) return slideBack();
     swipe = null;

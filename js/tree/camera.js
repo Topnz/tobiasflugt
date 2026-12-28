@@ -423,7 +423,7 @@
     const all = Math.abs(end.x - before.x);
     const left = Math.abs(end.x - from.x);
     const part = 1 - left / all; // how much of the way the finger has gone
-    const speed = Math.abs(grip?.speed ?? 0);
+    const speed = Math.abs(grip ? finger.speed : 0);
     const duration = grip ? Math.min(420, Math.max(220, (left / Math.max(speed, 0.6)) * 1.5)) : 520;
     const how = { duration, easing: grip ? 'cubic-bezier(0.2, 0.7, 0.3, 1)' : 'cubic-bezier(0.5, 0, 0.2, 1)' };
     const parts = [0, 0.25, 0.5, 0.75, 1].map(n => part + (1 - part) * n);
@@ -459,22 +459,18 @@
     endSlide?.();
     if (!page.classList.contains('still')) return;
     const at = view();
-    swipe = { id: e.pointerId, x: e.clientX, view: at, begin: now - at.x, way: now - at.x, speed: 0, last: e, going: false };
+    swipe = { id: e.pointerId, x: e.clientX, view: at, begin: now - at.x, way: now - at.x, going: false };
     if (Math.abs(swipe.way) < 1) swipe.way = swipe.begin = 0;
     else follow(swipe.way);
   });
   stage.addEventListener('pointermove', e => {
     if (e.pointerId !== swipe?.id) return;
     if (!swipe.going) {
-      if (!sideways || Math.abs(e.clientX - swipe.x) < 8) return;
+      if (!finger.sideways || Math.abs(e.clientX - swipe.x) < 8) return;
       swipe.going = true;
       swipe.x = e.clientX; // from here, so nothing jumps
-      swipe.last = e;
       return;
     }
-    const time = e.timeStamp - swipe.last.timeStamp;
-    if (time > 0) swipe.speed = 0.6 * ((e.clientX - swipe.last.clientX) / time) + 0.4 * swipe.speed;
-    swipe.last = e;
     follow(swipe.begin + e.clientX - swipe.x);
   });
   function follow(way) {
@@ -491,9 +487,9 @@
   for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, release);
   function release(e) {
     if (e.pointerId !== swipe?.id) return;
-    const { way, speed } = swipe;
+    const { way } = swipe;
     const to = nextTo(-Math.sign(way));
-    const onward = speed * Math.sign(way); // towards the next limb, or back again
+    const onward = finger.speed * Math.sign(way); // towards the next limb, or back again
     const enough = onward > 0.3 || (Math.abs(way) > stage.clientWidth * 0.18 && onward > -0.2);
     if (way && to && enough) visit(to, false);
     else slideBack();

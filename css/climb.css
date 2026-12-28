@@ -43,15 +43,13 @@
   transform-origin: 0 0;
 }
 .climb .intro {
+  margin-top: 0.75rem;
   font-weight: 600;
 }
 .climb.whole h1,
 .climb.whole .intro,
 .left-behind {
   text-shadow: 0 0.04em 0.35em rgb(10 38 34 / 0.6); /* so it can be read on the wood */
-}
-.climb .intro {
-  margin-top: 0.75rem;
 }
 .climb .how {
   display: inline-block;
@@ -312,11 +310,8 @@
 }
 .close .limb:not(.here),
 .close .part:not(.here) {
-  transition: opacity 0.32s 0.45s;
-}
-.close .limb:not(.here),
-.close .part:not(.here) {
   opacity: 0;
+  transition: opacity 0.32s 0.45s;
 }
 
 /* A limb, turned around as well */
@@ -480,7 +475,6 @@
     0 6px 24px rgb(10 20 35 / 0.3),
     inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
-.branches [hidden],
 .branches[hidden] {
   display: none;
 }

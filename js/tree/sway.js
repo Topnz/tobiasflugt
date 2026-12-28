@@ -10,6 +10,7 @@ tree.sway = world => {
   let goal = 0;
   let time = 0;
   let painted = false; // the drawing is on the canvas (paint.js), so the SVG need not move
+  let pointed = []; // the limbs you point at, or are at with the keyboard
   let only = null; // the limb you are at. The others cannot be seen
 
   // From about -1 to 1, and never quite the same twice
@@ -20,13 +21,14 @@ tree.sway = world => {
   const turn = (element, degrees) => {
     element.turned = degrees;
     // On the canvas the page stands still, but the sign you point at is the real one
-    if (!painted || element.closest('.limb')?.matches(':hover, :focus-within')) element.style.rotate = degrees.toFixed(3) + 'deg';
+    if (!painted || pointed.some(limb => limb.contains(element))) element.style.rotate = degrees.toFixed(3) + 'deg';
   };
 
   // Everything, some seconds later
   function move(step) {
     if (!awake) return;
     const t = (time += step);
+    pointed = [...world.querySelectorAll('.limb:is(:hover, :focus-within)')];
     bending += (goal - bending) * (1 - Math.exp(-step * (goal ? 1.1 : 5)));
 
     leafing += (1 - leafing) * (1 - Math.exp(-step * 1.1));
@@ -59,16 +61,16 @@ tree.sway = world => {
       }));
       leaves = limbs.flatMap(({ limb, upper, x }) =>
         [
-        ...[...limb.querySelectorAll('.mark')].map((element, n) => ({
-          element,
-          x: x + n * 900,
-          much: 3.2,
-          item: element.closest('li'),
-          lean: getComputedStyle(element).transformOrigin.startsWith('0') ? -10 : 10,
-        })),
-        ...[...upper.querySelectorAll('.leaf')].map((element, n) => ({ element, x: x + n * 640, much: 5 })),
-        ...[...world.querySelectorAll(`.sprout[data-limb="${upper.dataset.limb}"] .leaf`)].map((element, n) => ({ element, x: x + n * 410, much: 4 })),
-        { element: upper.querySelector('.bud'), x: x - 500, much: 4 },
+          ...[...limb.querySelectorAll('.mark')].map((element, n) => ({
+            element,
+            x: x + n * 900,
+            much: 3.2,
+            item: element.closest('li'),
+            lean: getComputedStyle(element).transformOrigin.startsWith('0') ? -10 : 10,
+          })),
+          ...[...upper.querySelectorAll('.leaf')].map((element, n) => ({ element, x: x + n * 640, much: 5 })),
+          ...[...world.querySelectorAll(`.sprout[data-limb="${upper.dataset.limb}"] .leaf`)].map((element, n) => ({ element, x: x + n * 410, much: 4 })),
+          { element: upper.querySelector('.bud'), x: x - 500, much: 4 },
         ].map(leaf => ({ ...leaf, limb })),
       );
       for (const leaf of leaves) leaf.now = 0;
@@ -78,7 +80,9 @@ tree.sway = world => {
     // Is it on the canvas now? If not, the SVG gets the same turns
     paint(now) {
       painted = now;
-      if (!now) for (const { element } of [...leaves, ...grass, ...limbs.flatMap(({ limb, upper, sign }) => [limb, upper, sign].map(element => ({ element })))]) turn(element, element.turned ?? 0);
+      if (now) return;
+      const all = [...limbs.flatMap(({ limb, upper, sign }) => [limb, upper, sign]), ...[...leaves, ...grass].map(one => one.element)];
+      for (const element of all) turn(element, element.turned ?? 0);
     },
     at(limb) {
       only = limb;

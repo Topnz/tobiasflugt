@@ -62,7 +62,8 @@ p {
 
 /* The page stops at its own top and bottom. If a browser still gives way, the colour behind it matches */
 html {
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+  touch-action: pan-y pinch-zoom; /* a finger to the side goes to the next page (swipe.js) */
   background: var(--behind, #fff);
 }
 
@@ -102,4 +103,44 @@ a:hover > .icon {
 }
 ::view-transition-new(menu) {
   animation: none;
+}
+
+/* While a finger pulls the page to the side. Without clip, a phone would think that the page had become wider */
+.swiping,
+.swiping body {
+  overflow-x: clip;
+}
+.swiping body {
+  background-color: var(--behind);
+}
+
+/* Swiped here (swipe.js): the pages slide beside each other */
+[data-swiped]::view-transition-old(root),
+[data-swiped]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-swiped="next"]::view-transition-old(root),
+[data-swiped="last"]::view-transition-new(root) {
+  --side: -100%;
+}
+[data-swiped="next"]::view-transition-new(root),
+[data-swiped="last"]::view-transition-old(root) {
+  --side: 100%;
+}
+[data-swiped]::view-transition-old(root) {
+  animation-name: slide-out;
+}
+[data-swiped]::view-transition-new(root) {
+  animation-name: slide-in;
+}
+@keyframes slide-out {
+  to {
+    transform: translateX(var(--side));
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(var(--side));
+  }
 }

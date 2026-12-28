@@ -33,6 +33,10 @@
   const painter = wind && tree.painter(stage, world); // paints it from afar, when you stand still
   let painted = false;
   let whole; // the last view of the whole beanstalk
+  // The height of the window. On phones it changes when the address bar comes and goes, so there it is the height from
+  // when you came. Else the clouds and the beanstalk would not be where they were when you go back from a limb
+  let high = innerHeight;
+  let highFor;
   let heading = 0; // how high the heading is from afar. It is hidden when you are at a limb
 
   const placeOf = hash => limbs.find(limb => '#' + limb.id === hash) ?? null;
@@ -43,13 +47,13 @@
   // All of it in one window, but never so small that the signs are hard to read. The clouds take the rest
   function afar({ wide, trunk, across, letters }) {
     const line = wide ? CLOUDS : 92;
-    const room = Math.max(innerHeight - heading - line, 200);
+    const room = Math.max(high - heading - line, 200);
     const fits = room / (TALLEST * (wide ? 1 : 0.9) + trunk);
     return { line, room, k: Math.min((stage.clientWidth - 12) / across, Math.max(fits, 15 / letters), 0.62) };
   }
 
   // From the heading up to the limbs, and just as far down to the ground
-  const gap = () => Math.max(22, Math.min(48, innerHeight * 0.052));
+  const gap = () => Math.max(22, Math.min(48, high * 0.052));
 
   // How far up you see, as a place in the world
   const skyOf = (measures, bottom) => {
@@ -63,12 +67,12 @@
     if (here) {
       const place = map.places[limbs.indexOf(here)];
       const x = map.wide ? (width - place.width) / 2 : parseFloat(getComputedStyle(ask).paddingLeft);
-      const high = ABOVE + place.height + Math.min(BELOW, innerHeight * 0.32);
-      return { k: 1, x: x - place.left, y: ABOVE - place.top, high };
+      const tall = ABOVE + place.height + Math.min(BELOW, high * 0.32);
+      return { k: 1, x: x - place.left, y: ABOVE - place.top, high: tall };
     }
     const { k, line, room } = afar(map);
-    const high = line + room + heading;
-    return { k, x: width / 2 - map.middle * k, y: high - map.bottom * k, high, line };
+    const tall = line + room + heading;
+    return { k, x: width / 2 - map.middle * k, y: tall - map.bottom * k, high: tall, line };
   }
 
   const css = ({ k, x, y }) => `translate(${x}px, ${y}px) scale(${k})`;
@@ -143,12 +147,14 @@
 
   // While you climb, the bar is only an arrow. And an iPhone shows what is behind the page, both under its own bar and
   // when you pull the page too far: that is ground below, and sky above
+  const NEAR = 130; // this close to the ground counts as there, also when a phone's own bars come and go
   function scrolled() {
-    if (!climbing) bar.classList.toggle('compact', !!here && lowest() - scrollY > 48);
+    if (!climbing) bar.classList.toggle('compact', !!here && lowest() - scrollY > NEAR);
     const behind = scrollY < 0 ? '#121d2b' : '#234a2e';
     if (root.style.getPropertyValue('--behind') !== behind) root.style.setProperty('--behind', behind);
   }
-  addEventListener('scroll', scrolled, { passive: true });
+  for (const type of ['scroll', 'scrollend', 'resize']) addEventListener(type, scrolled, { passive: true });
+  visualViewport?.addEventListener('resize', scrolled);
 
   // Before you leave a limb you climb down it, and the camera leaves from the ground
   let climbing = 0;
@@ -367,14 +373,22 @@
     if (beside === limb) return;
     for (const part of [beside, limb]) if (part) part.style.opacity = '';
     beside = limb ?? null;
-    page.classList.toggle('sliding', !!limb);
+    if (limb) page.classList.add('sliding');
     const nr = String(limbs.indexOf(limb));
     for (const part of [...limbs, ...world.querySelectorAll('.part')])
       part.classList.toggle('beside', part === limb || part.dataset.limb === nr);
     // Its texts are there already, if they are in the window
     for (const item of limb && limb !== here ? limb.querySelectorAll('li') : [])
       item.classList.toggle('seen', item.getBoundingClientRect().bottom > 0);
+    if (limb) return;
+    void page.offsetHeight; // hidden at once, and not faded out afterwards
+    page.classList.remove('sliding');
   }
+  // The stalk you leave can still be seen from the next one, so it goes as soon as you let go
+  const letGo = (limb, texts = limb.style.opacity || 1) =>
+    [limb, ...world.querySelectorAll(`.part[data-limb="${limbs.indexOf(limb)}"]`)].map(part =>
+      part.animate({ opacity: [part === limb ? texts : 1, 0] }, { duration: 130, fill: 'forwards' }),
+    );
   // The texts of the two limbs would lie on top of each other, so one fades out before the other comes
   const leaving = part => Math.max(0, 1 - 1.7 * part);
   const coming = part => Math.max(0, Math.min(1, 1.7 * part - 0.7));
@@ -383,10 +397,11 @@
   function slideTo(place, grip) {
     grown();
     const last = here;
+    const texts = last.style.opacity || 1;
     const before = grip?.view ?? view();
     const way = grip?.way ?? 0;
     const top = stage.getBoundingClientRect().top;
-    const low = lowest() - scrollY < 48;
+    const low = lowest() - scrollY < NEAR;
     const sky = document.body.getBoundingClientRect();
     clearTimeout(arriving);
     flights.forEach(flight => flight.cancel());
@@ -414,7 +429,7 @@
     const newSky = document.body.getBoundingClientRect();
     flights = [
       world.animate({ transform: [css(from), css(end)] }, how),
-      last.animate({ opacity: parts.map(leaving) }, { ...how, fill: 'forwards' }),
+      ...letGo(last, texts),
       place.animate({ opacity: parts.map(coming) }, how),
       document.body.animate(
         { transform: [`translateY(${sky.top - newSky.top}px) scaleY(${sky.height / newSky.height})`, 'none'] },
@@ -491,7 +506,7 @@
     world.style.transform = css(view);
     if (!way) return;
     const how = { duration: 280, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' };
-    const fades = [here, beside].filter(Boolean).map(limb => limb.animate({ opacity: [limb.style.opacity || 1, limb === here ? 1 : 0] }, { ...how, fill: 'forwards' }));
+    const fades = [here.animate({ opacity: [here.style.opacity || 1, 1] }, how), ...(beside ? letGo(beside) : [])];
     flights = [world.animate({ transform: [css({ ...view, x: view.x + way }), css(view)] }, how), ...fades];
     here.style.opacity = '';
     flights[0].onfinish = endSlide = () => {
@@ -533,6 +548,8 @@
     // Twice if the first time brought a scroll bar, which takes some of the width
     for (let width, n = 0; n < 2 && width !== stage.clientWidth; n++) {
       width = stage.clientWidth;
+      if (map?.wide !== false || highFor !== width) high = innerHeight;
+      highFor = width;
       measureHeading();
       mode();
       map = tree.draw(world, limbs, width, measures => (heading + 2 * gap()) / afar(measures).k, skyOf);

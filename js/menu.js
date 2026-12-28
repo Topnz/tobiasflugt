@@ -12,6 +12,16 @@ function slideMenu() {
     from = Number(sessionStorage.getItem('page') ?? -1);
     sessionStorage.setItem('page', here);
   } catch {}
+  // Swiped to this page (swipe.js)? Then it slides in from that side (base.css)
+  let side = null;
+  try {
+    side = sessionStorage.getItem('swipe');
+    sessionStorage.removeItem('swipe');
+  } catch {}
+  const root = document.documentElement;
+  if (side) root.dataset.swiped = side;
+  else delete root.dataset.swiped;
+
   if (from < 0 || from === here || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const last = links[from];

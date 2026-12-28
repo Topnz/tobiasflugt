@@ -34,6 +34,7 @@ css/
 
 js/
   menu.js         slides the white mark from the page you came from
+  swipe.js        a finger to the side goes to the next page in the menu
   curves.js       the curves and loops both planes fly in
   footer-plane.js the plane in the footer
   views.js        changes the view on the front page
@@ -70,7 +71,7 @@ The pages also open straight from the disk, but then the name on the front page 
 - **Menu and footer** are written in all four pages, so change them in all four.
 - **A new thing on the beanstalk** is a new `<li>` in `om-mig.html`, with the oldest first. It grows its own stem. The beanstalk never gets higher than the window: what is above the clouds is seen when you climb the limb.
 - **A new view on the front page** needs three pictures in `pictures/steder/`: the photo, a small one (`-lille`) and the shape of the ridge (`-kant`). Then add a place in `views.css` and a button in `index.html`.
-- **After a change in `css/` or `js/`**, raise the number after `?` for the files in `om-mig.html` and `rejser.html`. Browsers keep files for ten minutes, and must not mix old and new ones.
+- **After a change in `css/` or `js/`**, raise the number after `?` for the files in all four pages. Browsers keep files for ten minutes, and must not mix old and new ones.
 - **A new trip** is a new `<section class="trip">` in `rejser.html`. The plane finds its own way there.
 
 Everything pushed to `main` is published by GitHub Pages.

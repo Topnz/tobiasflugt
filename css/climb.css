@@ -1,22 +1,7 @@
-/* The tree you can go into (js/tree/). The script puts these on <main>:
-   climb    always. The page is turned around: a limb starts at the bottom, from the oldest to the newest
-   outside  you see the tree with all its leaves
-   inside   you see the three limbs
-   close    you are at one limb, which has the class here */
-
-/* The light inside the tree, in front of the sky */
-.forest::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(circle at 50% 30%, #28694f, #17483c 65%, #103530);
-  opacity: 0;
-  transition: opacity 0.7s 0.15s;
-}
-.leafy::after {
-  opacity: 1;
-}
+/* The beanstalk you can climb (js/tree/). The script puts these on <main>:
+   climb  always. The page is turned around: a limb starts at the bottom, from the oldest to the newest
+   whole  you see the whole beanstalk, up to the clouds
+   close  you are at one limb, which has the class here */
 
 .climb {
   display: flex;
@@ -48,7 +33,7 @@
 .climb + footer {
   margin-top: 0;
 }
-.climb:not(.outside) .foot {
+.climb.close .foot {
   position: absolute;
   height: 1px;
   overflow: hidden;
@@ -66,47 +51,49 @@
 .climb.close .ask {
   padding-top: 1.5rem;
 }
-.climb.inside .ask {
-  display: none;
-}
-.climb.outside .ask {
+.climb.whole .ask {
   order: -1;
   margin-top: 2.5rem;
 }
 
-/* The tree from outside. All of it is a link */
-.door {
+/* The clouds. Up close they are gone */
+.clouds {
   position: absolute;
   z-index: 1;
-  bottom: 0;
-  left: 50%;
-  translate: -50%;
-  transform-origin: 50% 40%; /* the middle of the leaves */
-}
-.climb:not(.outside) .door {
-  top: 4.75rem;
-  bottom: auto;
-  opacity: 0;
+  top: 0;
+  left: 0;
+  overflow: visible;
   pointer-events: none;
+  transition: opacity 0.6s;
 }
-.door canvas {
-  display: block;
-  transform-origin: 50% 97%;
-  transition: scale 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-.door:hover canvas {
-  scale: 1.025;
-}
-.door:focus-visible {
-  outline-offset: -4px;
-  border-radius: 2rem;
-}
-.climb.inside.still .stage {
-  -webkit-mask: linear-gradient(#000 calc(100% - 5rem), transparent calc(100% - 1.5rem));
-  mask: linear-gradient(#000 calc(100% - 5rem), transparent calc(100% - 1.5rem));
-}
-.climb.outside .world {
+.close .clouds {
   opacity: 0;
+}
+.clouds .c0 {
+  fill: #37627a;
+}
+.clouds .c1 {
+  fill: #26495f;
+}
+.clouds .c2 {
+  fill: #172c3f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clouds path {
+    animation: drift 9s ease-in-out infinite alternate;
+  }
+  .clouds .c1 {
+    animation-duration: 13s;
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
 }
 .climb .world {
   position: absolute;
@@ -119,32 +106,60 @@
   mask: linear-gradient(#000 calc(100% - 13rem), transparent calc(100% - 3rem));
 } /* the limb goes on down to the trunk */
 
-/* The drawings */
-.wood,
-.loose {
+/* The drawing */
+.wood {
   position: absolute;
   top: 0;
   left: 0;
   overflow: visible;
   pointer-events: none;
 }
-.wood {
-  fill: var(--leaf);
+.s0 {
+  fill: #7db75c;
 }
-.wood .twig {
+.s1 {
+  fill: #96c96f;
+}
+.s2 {
+  fill: #6aa851;
+}
+.thin,
+.stem,
+.shine,
+.tendril {
   fill: none;
-  stroke: var(--leaf);
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.loose {
-  opacity: 0.38;
+.thin {
+  stroke: #467f43;
 }
+.stem {
+  stroke: #7db75c;
+}
+.shine {
+  stroke: rgb(255 255 255 / 0.22);
+}
+.tendril {
+  stroke: #a9cf6a;
+}
+.green {
+  fill: #4f9150;
+}
+.light {
+  fill: #6fae4c;
+}
+.half {
+  fill: rgb(10 50 40 / 0.2);
+}
+.wood .hill {
+  fill: #3f7a45;
+}
+
 .climb .limb,
-.part,
-.loose {
+.part {
   transition: opacity 0.6s;
 }
-.close .loose,
 .close .limb:not(.here),
 .close .part:not(.here) {
   opacity: 0;
@@ -174,19 +189,20 @@
   white-space: nowrap;
   transition:
     translate 1s cubic-bezier(0.6, 0, 0.3, 1),
+    scale 1s cubic-bezier(0.6, 0, 0.3, 1),
     background 0.25s,
     color 0.25s;
 }
-.climb.inside h2 span {
+.climb.whole h2 span {
   translate: var(--middle) 0;
 }
-.inside h2 a::after {
+.whole h2 a::after {
   content: "";
   position: absolute;
   inset: -3rem auto -2rem var(--from);
   width: var(--wide);
 }
-.inside h2 a:hover span,
+.whole h2 a:hover span,
 .climb h2 a:focus-visible span {
   background: var(--pick);
   color: var(--ink);
@@ -202,20 +218,45 @@
   cursor: default;
 }
 
-/* The round marks are larger from afar, so you can see what they are */
+/* The round marks become leaves, with the point where the stem is. From afar they are larger, so you can see what they are */
 .climb .mark {
+  border: 0;
+  border-radius: 62% 6% 62% 6%;
+  background: linear-gradient(to top right, #3f8a4a 50%, #4b9a52 50%);
+  transform-origin: 0 100%;
   transition:
     scale 0.9s cubic-bezier(0.6, 0, 0.3, 1),
-    background 0.25s,
+    opacity 0.3s,
     stroke 0.25s,
     rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.climb.inside .mark {
+.climb li:hover .mark {
+  background: var(--pick);
+}
+.climb .mark.hid {
+  opacity: 0;
+}
+.climb.close .mark.hid {
+  opacity: 1;
+}
+.climb.whole .mark {
   scale: 1.7;
 }
 @media (min-width: 48rem) {
-  .climb.inside .mark {
-    scale: 1.35;
+  .climb li:nth-child(even) .mark {
+    border-radius: 6% 62% 6% 62%;
+    background: linear-gradient(to top left, #3f8a4a 50%, #4b9a52 50%);
+    transform-origin: 100% 100%;
+  }
+  .climb li:nth-child(even):hover .mark {
+    background: var(--pick);
+    rotate: 10deg;
+  }
+  .climb.whole .mark {
+    scale: 1.55;
+  }
+  .climb.whole h2 span {
+    scale: 1.2;
   }
 }
 

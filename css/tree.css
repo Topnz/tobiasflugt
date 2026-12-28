@@ -50,7 +50,7 @@
 
 /* A limb */
 .limb {
-  --axis: 0.5rem; /* where the wood is, from the left */
+  --axis: 1rem; /* where the wood is, from the left */
   --reach: clamp(1.1rem, 6vw, 1.75rem); /* from the wood to the round mark */
   --mark: clamp(2.75rem, 14vw, 3.5rem);
   position: relative;
@@ -150,6 +150,9 @@
   }
   .limb li:nth-child(even) > :is(p, img) {
     margin-left: auto;
+  }
+  .limb li img {
+    margin-bottom: -9rem; /* there is room beside the next thing, which is on the other side */
   }
   .limb li:nth-child(even) .mark {
     left: auto;

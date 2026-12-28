@@ -1,8 +1,7 @@
-// The camera that looks at the tree. There are three places to stand:
-//   outside  you see the tree with all its leaves (outside.js)
-//   inside   you have gone through the leaves and see the three limbs
-//   a limb   you are close to one limb and can read what is on it. You start at the oldest and scroll up
-// Each has its own address, such as #karriere, so the back button and links work.
+// The camera that looks at the beanstalk. You see all of it, or you are close to one limb and can read what is on it.
+// Up close you start at the bottom and climb, from the oldest to the newest.
+// The whole beanstalk is never higher than the window: what is above the clouds is only seen when you climb the limb.
+// Each limb has its own address, such as #karriere, so the back button and links work.
 
 {
   const page = document.querySelector('main');
@@ -12,24 +11,22 @@
   const bar = page.querySelector('.branches');
   const foot = page.querySelector('.foot');
   const ask = page.querySelector('.ask');
-  const door = page.querySelector('.door');
-  const picture = door.querySelector('canvas');
+  const clouds = page.querySelector('.clouds');
   const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
   const FLIGHT = 1150;
-  const MENU = 76; // the height of the menu
+  const CLOUDS = 108; // how far down the clouds reach, on wide screens
+  const TALLEST = 1200; // how much of a limb you see at most, from afar
   const ABOVE = 90; // free space over the tip when you are close
   const BELOW = 230; // how much of the wood you see under the sign
 
   let map; // where things are in the world (draw.js)
-  let here = 'outside'; // or 'inside', or a limb
+  let here = null; // the limb you are at, or null for the whole beanstalk
   let flights = [];
   let arriving;
 
-  const addressOf = place => (place === 'outside' ? '' : place === 'inside' ? '#grene' : '#' + place.id);
-  const placeOf = hash => limbs.find(limb => '#' + limb.id === hash) ?? (hash === '#grene' ? 'inside' : 'outside');
-  const isLimb = place => typeof place !== 'string';
+  const placeOf = hash => limbs.find(limb => '#' + limb.id === hash) ?? null;
   const scrollToY = y => scrollTo({ top: y, behavior: 'instant' });
 
   // ---- Where the camera is ----
@@ -38,40 +35,42 @@
   function view() {
     const width = stage.clientWidth;
     const tall = innerHeight;
-    if (isLimb(here)) {
+    if (here) {
       const place = map.places[limbs.indexOf(here)];
       const x = map.wide ? (width - place.width) / 2 : parseFloat(getComputedStyle(ask).paddingLeft);
       const high = ABOVE + place.height + Math.min(BELOW, tall * 0.32);
       return { k: 1, x: x - place.left, y: ABOVE - place.top, high };
     }
-    // All of the limbs in one window, unless the signs get too small to read
-    const fits = (tall - MENU - 10) / (map.bottom - map.top);
-    const k = Math.min((width - 12) / map.across, Math.max(fits, 15 / map.letters), 0.6);
-    const high = Math.max(tall, MENU + (map.bottom - map.top) * k);
-    return { k, x: width / 2 - map.middle * k, y: high - map.bottom * k, high };
+    // All of it in one window, but never so small that the signs are hard to read. The clouds take the rest
+    const line = map.wide ? CLOUDS : 92;
+    const room = Math.max(tall - foot.offsetHeight - line, 200);
+    const fits = room / (TALLEST * (map.wide ? 1 : 0.9) + map.trunk);
+    const k = Math.min((width - 12) / map.across, Math.max(fits, 15 / map.letters), 0.62);
+    const high = line + room;
+    return { k, x: width / 2 - map.middle * k, y: high - map.bottom * k, high, line };
   }
 
   const css = ({ k, x, y }) => `translate(${x}px, ${y}px) scale(${k})`;
 
   function settle() {
     const now = view();
-    if (here === 'outside') {
-      const room = innerHeight - foot.offsetHeight;
-      const side = Math.round(Math.min(stage.clientWidth - 12, Math.max(room - MENU, 230)));
-      now.high = Math.max(room, side + MENU);
-      if (side + 'px' !== picture.style.width) {
-        picture.style.width = picture.style.height = side + 'px';
-        outside.draw(picture, side);
-      }
-    }
     stage.style.height = now.high + 'px';
     world.style.transform = css(now);
+    if (!here) {
+      tree.clouds(clouds, stage.clientWidth, now.line);
+      // What is above the clouds is gone, also for a mouse or a screen reader
+      for (const mark of world.querySelectorAll('.mark')) mark.classList.toggle('hid', heightOf(mark, now) < now.line - 26);
+    }
     return now;
   }
+  const heightOf = (mark, { k, y }) => {
+    const item = mark.closest('li');
+    return (map.places[limbs.indexOf(item.closest('.limb'))].top + item.offsetTop) * k + y;
+  };
 
-  // Up close and inside you start at the bottom. Outside you see all of the tree at once
+  // Up close you start at the bottom of the limb
   function stand() {
-    scrollToY(here === 'outside' ? 0 : stage.getBoundingClientRect().bottom + scrollY - innerHeight);
+    scrollToY(here ? stage.getBoundingClientRect().bottom + scrollY - innerHeight : 0);
   }
 
   // ---- The flights ----
@@ -100,35 +99,6 @@
     return world.animate(steps, { duration: FLIGHT });
   }
 
-  // Through the leaves, in or out. The picture comes towards you and fades, and the limbs grow behind it
-  function through(end, moved, inwards) {
-    const way = { duration: FLIGHT, direction: inwards ? 'normal' : 'reverse', fill: 'backwards' };
-    const leaves = [];
-    for (let n = 0; n <= 30; n++) {
-      const t = n / 30;
-      const e = slowly(t);
-      leaves.push({
-        transform: `translateY(${moved * (inwards ? 1 : 0)}px) scale(${3.4 ** e})`,
-        opacity: 1 - Math.min(1, Math.max(0, (t - 0.42) / 0.33)),
-      });
-    }
-    // The world is smaller to begin with, seen from the middle of the window
-    const x = stage.clientWidth / 2;
-    const y = innerHeight / 2 - stage.getBoundingClientRect().top;
-    const small = { k: end.k * 0.45, x: x + (end.x - x) * 0.45, y: y + (end.y - y) * 0.45 };
-    const grown = [];
-    for (let n = 0; n <= 30; n++) {
-      const t = n / 30;
-      const k = 0.45 ** (1 - slowly(t));
-      const part = (k - 0.45) / 0.55;
-      grown.push({
-        transform: css({ k: end.k * k, x: small.x + (end.x - small.x) * part, y: small.y + (end.y - small.y) * part }),
-        opacity: Math.min(1, Math.max(0, (t - 0.4) / 0.3)),
-      });
-    }
-    return [world.animate(grown, way), door.animate(leaves, way)];
-  }
-
   // ---- The texts come when you get to them ----
 
   const seer = new IntersectionObserver(
@@ -138,36 +108,27 @@
 
   function show() {
     seer.disconnect();
-    if (isLimb(here)) here.querySelectorAll('li').forEach(item => seer.observe(item));
+    here?.querySelectorAll('li').forEach(item => seer.observe(item));
   }
 
   // ---- Going somewhere ----
 
   function mode() {
-    page.classList.toggle('outside', here === 'outside');
-    page.classList.toggle('inside', here === 'inside');
-    page.classList.toggle('close', isLimb(here));
+    page.classList.toggle('whole', !here);
+    page.classList.toggle('close', !!here);
     page.classList.remove('still');
-    document.body.classList.toggle('leafy', here !== 'outside');
-    door.inert = here !== 'outside';
-    world.inert = here === 'outside';
     for (const limb of limbs) {
       limb.classList.toggle('here', limb === here);
-      limb.inert = isLimb(here) && limb !== here;
+      limb.inert = !!here && limb !== here;
       limb.querySelector('ol').inert = limb !== here;
     }
-    world.querySelectorAll('.part').forEach((part, i) => part.classList.toggle('here', limbs[i] === here));
+    for (const part of world.querySelectorAll('.part')) part.classList.toggle('here', limbs[part.dataset.limb] === here);
 
-    // The first button in the bar always takes you one step out
-    bar.hidden = here === 'outside';
-    const [out, ...others] = bar.children;
-    out.textContent = isLimb(here) ? 'Alle grene' : 'Ud af træet';
-    out.setAttribute('href', isLimb(here) ? '#grene' : location.pathname);
-    others.forEach((link, i) => {
-      link.hidden = !isLimb(here);
-      if (limbs[i] === here) link.setAttribute('aria-current', 'true');
+    bar.hidden = !here;
+    for (const link of bar.children) {
+      if (here && link.hash === '#' + here.id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
-    });
+    }
   }
 
   function go(place, calmly = true) {
@@ -178,7 +139,7 @@
     // Before: where is everything in the window? It may be in the middle of a flight
     const now = new DOMMatrix(getComputedStyle(world).transform);
     const stageTop = stage.getBoundingClientRect().top;
-    const crossing = (place === 'outside') !== (here === 'outside');
+    const sky = document.body.getBoundingClientRect();
     flights.forEach(flight => flight.cancel());
 
     here = place;
@@ -192,10 +153,19 @@
     if (!calmly) return arrive();
 
     const moved = stageTop - stage.getBoundingClientRect().top;
-    if (crossing) flights = through(end, moved, place !== 'outside');
-    else flights = [fly({ k: now.a, x: now.e, y: now.f + moved }, end)];
+    flights = [fly({ k: now.a, x: now.e, y: now.f + moved }, end)];
     flights[0].onfinish = arrive;
     arriving = setTimeout(show, FLIGHT * 0.6);
+
+    // The sky follows, and what is around the beanstalk fades in
+    const newSky = document.body.getBoundingClientRect();
+    const from = `translateY(${sky.top - newSky.top}px) scaleY(${sky.height / newSky.height})`;
+    flights.push(
+      document.body.animate(
+        { transform: [from, 'none'] },
+        { duration: FLIGHT, easing: 'ease-in-out', pseudoElement: '::before' },
+      ),
+    );
     for (const part of [foot, ask, bar, document.querySelector('footer')])
       flights.push(part.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT }));
   }
@@ -209,21 +179,19 @@
   function visit(place, keyboard) {
     if (place === here) return;
     const last = here;
-    history.pushState(null, '', addressOf(place) || location.pathname + location.search);
+    history.pushState(null, '', place ? '#' + place.id : location.pathname + location.search);
     go(place);
-    const next = isLimb(place) ? place : isLimb(last) ? last : limbs[0];
-    const link = place === 'outside' ? door : next.querySelector('h2 a');
-    link.focus({ preventScroll: true, focusVisible: keyboard });
+    (place ?? last).querySelector('h2 a').focus({ preventScroll: true, focusVisible: keyboard });
   }
 
   addEventListener('click', e => {
-    const link = e.target.closest?.('.door, .limb h2 a, .branches a');
+    const link = e.target.closest?.('.limb h2 a, .branches a');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
     visit(placeOf(link.hash), e.detail === 0);
   });
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && here !== 'outside') visit(isLimb(here) ? 'inside' : 'outside', true);
+    if (e.key === 'Escape' && here) visit(null, true);
   });
   addEventListener('popstate', () => go(placeOf(location.hash)));
 
@@ -231,7 +199,7 @@
 
   // On phones the height changes all the time, when the address bar comes and goes, so there it does not count
   const sizesNow = () =>
-    [stage.clientWidth, map.wide && innerHeight, here === 'outside' && foot.offsetHeight, ...limbs.map(limb => limb.offsetHeight)].join();
+    [stage.clientWidth, map.wide && innerHeight, !here && foot.offsetHeight, ...limbs.map(limb => limb.offsetHeight)].join();
   let drawnFor;
 
   // Draws again when the window or the font changes, and keeps you as far from the bottom as you were
@@ -246,22 +214,29 @@
       settle();
     }
     arrive();
-    if (here !== 'outside') scrollToY(root.scrollHeight - kept);
+    if (here) scrollToY(root.scrollHeight - kept);
     drawnFor = sizesNow();
   }
 
   history.scrollRestoration = 'manual';
   page.classList.add('climb');
-  door.hidden = false;
   here = placeOf(location.hash);
   mode();
   draw();
   stand();
 
-  // The first time, the tree grows up from the ground
-  if (here === 'outside' && !lessMotion.matches) {
-    const grown = { duration: 1100, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' };
-    picture.animate({ transform: ['scale(0.25, 0)', 'scale(1.03, 1.03)', 'none'], offset: [0, 0.75, 1] }, grown);
+  // The first time, the beanstalk shoots up from the ground
+  if (!here && !lessMotion.matches) {
+    const { high } = view();
+    const shoot = { duration: 1400, easing: 'cubic-bezier(0.25, 0.7, 0.3, 1)', fill: 'backwards' };
+    world.querySelector('.wood').animate(
+      { clipPath: [`inset(${map.bottom}px -9999px -200px -9999px)`, `inset(-200px -9999px -200px -9999px)`] },
+      shoot,
+    );
+    for (const part of world.querySelectorAll('.mark, h2 span')) {
+      const up = (high - part.getBoundingClientRect().top + stage.getBoundingClientRect().top) / high;
+      part.animate({ scale: [0, 1.15, 1] }, { duration: 420, delay: 250 + Math.min(up, 1) * 650, easing: 'ease-out', fill: 'backwards', composite: 'replace' });
+    }
   }
 
   function check() {

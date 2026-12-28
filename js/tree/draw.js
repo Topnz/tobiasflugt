@@ -1,58 +1,56 @@
-// Draws the inside of the tree around the three limbs in the page: the wood, a twig to each round mark, and the leaves.
-// The world is as large as when you stand close to a limb. camera.js makes it smaller to show the whole tree.
-// Nothing here is random: the tree looks the same every time.
+// Draws the beanstalk around the three limbs in the page: three stalks that wind around each other at the ground,
+// a stem to each thing on them, and leaves and tendrils.
+// The world is as large as when you stand close to a limb. camera.js makes it smaller to show all of it.
+// Nothing here is random: the beanstalk looks the same every time.
 
 const tree = {
   // Places the limbs in the world, draws everything, and tells the camera where things are
   draw(world, limbs, screen) {
     const wide = matchMedia('(min-width: 48rem)').matches;
-    const size = wide ? 1 : 0.6; // of wood and leaves
+    const size = wide ? 1 : 0.62; // of stalks and leaves
     const edge = parseFloat(getComputedStyle(document.querySelector('.ask')).paddingLeft);
     const width = Math.min(screen - 2 * edge, 1088);
 
     for (const limb of limbs) limb.style.width = width + 'px';
     const signs = limbs.map(limb => limb.querySelector('h2 span').offsetWidth);
-    const apart = Math.max(wide ? 560 : 0, Math.max(...signs) + 14); // from one limb to the next
-    const trunk = wide ? 440 : 300; // from the ground to the outer limbs
-    const lift = wide ? 70 : 110; // the limb in the middle sits higher
+    const apart = Math.max(wide ? 620 : 0, Math.max(...signs) + 14); // from one limb to the next
+    const trunk = wide ? 330 : 250; // from the ground to the outer limbs
+    const lift = wide ? 60 : 95; // the limb in the middle sits higher
+    const axis = wide ? width / 2 : parseFloat(getComputedStyle(limbs[0]).getPropertyValue('--axis')) * 16;
 
     // ---- Where the limbs are ----
 
     const heights = limbs.map(limb => limb.offsetHeight);
-    const above = wide ? 170 : 110; // the crown over the tips
-    const high = Math.max(heights[0], heights[1] + lift, heights[2]) + above;
+    const high = Math.max(heights[0], heights[1] + lift, heights[2]) + 200;
     const ground = high + trunk;
     const middle = 1.5 * apart;
 
     const places = limbs.map((limb, i) => {
       const x = middle + (i - 1) * apart;
       const bottom = high - (i === 1 ? lift : 0);
-      const axis = wide ? width / 2 : 8;
       const place = { x, bottom, top: bottom - heights[i], left: x - axis, height: heights[i], width };
       limb.style.left = place.left + 'px';
       limb.style.top = place.top + 'px';
-      limb.style.setProperty('--middle', axis - signs[i] / 2 + 'px');
+      limb.style.setProperty('--middle', wide ? '0px' : axis - signs[i] / 2 + 'px');
       limb.style.setProperty('--from', axis - apart / 2 + 'px');
       limb.style.setProperty('--wide', apart + 'px');
       limb.querySelector('h2').style.paddingLeft = wide ? axis - signs[i] / 2 + 'px' : '';
-      if (wide) limb.style.setProperty('--middle', '0px');
       return place;
     });
 
-    // ---- Helpers ----
+    // ---- Shapes ----
 
-    let seed = 7;
+    let seed = 5;
     const chance = (from = 0, to = 1) => {
       seed = (seed * 16807) % 2147483647;
       return from + (seed / 2147483647) * (to - from);
     };
     const round = number => Math.round(number * 10) / 10;
-    const greens = ['#6fae4c', '#8cc067', '#a9cf6a', '#4f9150'];
-    const leaf = (x, y, turn, long, green = greens[Math.floor(chance(0, 4))]) =>
-      `<path fill="${green}" transform="translate(${round(x)} ${round(y)}) rotate(${round(turn)}) scale(${round(long) / 30})" d="M0 0C-11-8-10-21 0-30C10-21 11-8 0 0Z"/>`;
+    const soft = t => t * t * (3 - 2 * t);
+    const line = points => 'M' + points.map(p => `${round(p.x)} ${round(p.y)}`).join('L');
 
-    // A piece of wood along the points { x, y, w }, where w is how thick it is
-    function wood(points) {
+    // A stalk along the points { x, y, w }, where w is how thick it is
+    function stalk(points, kind) {
       const sides = points.map((p, i) => {
         const a = points[Math.max(i - 1, 0)];
         const b = points[Math.min(i + 1, points.length - 1)];
@@ -61,93 +59,142 @@ const tree = {
         return [`${round(p.x + nx)} ${round(p.y + ny)}`, `${round(p.x - nx)} ${round(p.y - ny)}`];
       });
       const back = sides.map(side => side[1]).reverse();
-      return `<path d="M${sides.map(side => side[0]).join('L')}L${back.join('L')}Z"/>`;
+      return `<path class="${kind}" d="M${sides.map(side => side[0]).join('L')}L${back.join('L')}Z"/>`;
     }
 
-    // ---- The limbs ----
+    // A bean leaf, with one half in the shade
+    const leaf = (x, y, turn, long, light = chance() > 0.5) =>
+      `<g transform="translate(${round(x)} ${round(y)}) rotate(${round(turn)}) scale(${round((long / 50) * 100) / 100})">` +
+      `<path class="${light ? 'light' : 'green'}" d="M0 0C-6-6-24-6-24-23C-24-38-8-42 0-54C8-42 24-38 24-23C24-6 6-6 0 0Z"/>` +
+      `<path class="half" d="M0 0C6-6 24-6 24-23C24-38 8-42 0-54Z"/></g>`;
 
-    let front;
-    let all = '';
-    let loose = '';
+    // A tendril that rolls up at the end
+    function tendril(x, y, way, long) {
+      const points = [];
+      for (let n = 0; n <= 44; n++) {
+        const t = n / 44;
+        const angle = Math.PI / 2 + t * 3.4 * Math.PI;
+        const r = long * 0.42 * (1 - t * 0.86);
+        points.push({ x: x + way * (long * 0.85 + Math.cos(angle) * r), y: y - long * 0.55 + Math.sin(angle) * r });
+      }
+      return `<path class="tendril" stroke-width="${round(5 * size)}" d="M${round(x)} ${round(y)}Q${round(x + way * long * 0.35)} ${round(y + long * 0.05)} ${line(points).slice(1)}"/>`;
+    }
+
+    // ---- The stalks ----
+
+    const pieces = []; // of the three stalks where they wind around each other: { depth, svg }
+    let limbsDrawn = '';
 
     limbs.forEach((limb, i) => {
-      const { x, bottom, top, height } = places[i];
-      front = '';
-      const tip = top - 46 * size;
-      const start = bottom - 20; // from here the limb goes up, and below it bends in from the trunk
-      const sway = wide ? 15 : 4;
-      const at = y => x + sway * Math.sin(((start - y) / (wide ? 330 : 260)) * Math.PI) * (i % 2 ? -1 : 1);
+      const { x, bottom, top } = places[i];
+      const start = bottom - 20; // from here the limb goes up, and below it comes from the ground
+      const tip = top - 56 * size;
+      const sway = wide ? 24 : 7;
+      const wave = wide ? 250 : 210;
+      const turned = i % 2 ? -1 : 1;
+      const at = y => x + turned * sway * Math.min(1, (start - y) / 160) * Math.sin(((start - y) / wave) * Math.PI);
+      const thick = y => size * (44 - 34 * ((start - y) / (start - tip)));
+      const kind = `stalk s${i}`;
+      const group = svg => `<g class="part" data-limb="${i}">${svg}</g>`;
 
-      const points = [];
-      // The trunk, wider where it meets the ground. All three limbs share it
-      const fork = ground - trunk * 0.4;
-      for (let n = 0; n <= 16; n++) {
-        const y = ground + 14 * size - ((ground + 14 * size - fork) * n) / 16;
-        points.push({ x: middle, y, w: size * (84 - 24 * (n / 16) + 120 * Math.exp((y - ground) / (34 * size))) });
+      // From the ground, around the others, and out to the limb
+      const low = [];
+      for (let n = 0; n <= 90; n++) {
+        const t = n / 90;
+        const turn = (i * 2 * Math.PI) / 3 + t * 2.6 * Math.PI;
+        const out = soft(Math.max(0, (t - 0.42) / 0.58));
+        low.push({
+          x: (middle + 30 * size * Math.sin(turn)) * (1 - out) + x * out,
+          y: ground + 20 * size - (ground + 20 * size - start) * t,
+          w: size * (56 - 12 * t + 40 * Math.exp(-t * 22)),
+          depth: Math.cos(turn) * (1 - out) + (i === 1 ? 0.2 : 0),
+        });
       }
-      // The bend out to the limb
-      const c = [fork, fork - trunk * 0.38, start + trunk * 0.46, start];
-      for (let n = 1; n <= 70; n++) {
-        const t = n / 70;
-        const u = 1 - t;
-        const y = u ** 3 * c[0] + 3 * u * u * t * c[1] + 3 * u * t * t * c[2] + t ** 3 * c[3];
-        points.push({ x: middle + (x - middle) * (3 * u * t * t + t ** 3), y, w: size * (66 - 18 * t) });
-      }
-      // The limb itself
-      const steps = Math.ceil((start - tip) / 22);
-      for (let n = 1; n <= steps; n++) {
-        const y = start - ((start - tip) * n) / steps;
-        points.push({ x: at(y), y, w: size * (48 - 41 * (n / steps)) });
-      }
-      front += wood(points);
+      for (let n = 0; n < 90; n += 6)
+        pieces.push({ depth: low[n + 3].depth, svg: group(stalk(low.slice(n, n + 8), kind)) });
 
-      // A twig to each round mark, with a few leaves on it
-      for (const item of limb.querySelectorAll('li')) {
-        const mark = item.querySelector('.mark');
-        const box = parseFloat(getComputedStyle(mark).width);
+      // The limb, with a thin stalk that winds around it: half of the way behind it, half in front
+      const up = [];
+      for (let y = start + 6; y > tip; y -= 14) up.push({ x: at(Math.min(y, start)), y, w: thick(Math.min(y, start)) });
+      const around = { behind: '', front: '' };
+      let run = [];
+      let side;
+      for (let y = start; y > tip + 60 * size; y -= 5) {
+        const turn = ((start - y) / (118 * size)) * Math.PI;
+        const now = Math.cos(turn) > 0 ? 'front' : 'behind';
+        const point = { x: at(y) + (thick(y) / 2 + 5 * size) * Math.sin(turn), y };
+        if (side && now !== side) {
+          run.push(point);
+          around[side] += line(run);
+          run = [];
+        }
+        run.push(point);
+        side = now;
+      }
+      if (run.length > 1) around[side] += line(run);
+      const thin = place => `<path class="thin" stroke-width="${9 * size}" d="${around[place]}"/>`;
+      const shine = up.filter((p, n) => n % 2 === 0).map(p => ({ x: p.x - p.w * 0.22, y: p.y }));
+      let svg = thin('behind') + stalk(up, kind) + `<path class="shine" stroke-width="${4 * size}" d="${line(shine)}"/>` + thin('front');
+
+      // A stem to each thing on the limb. Its leaf is the round mark in the page (climb.css)
+      const items = [...limb.querySelectorAll('li')];
+      let last = start - 20;
+      items.forEach((item, n) => {
+        const style = getComputedStyle(item.querySelector('.mark'));
+        const box = parseFloat(style.width);
         const right = !wide || getComputedStyle(item).textAlign !== 'right';
-        const away = parseFloat(getComputedStyle(mark)[right ? 'left' : 'right']) - (wide ? width / 2 : 8) + box / 2;
         const way = right ? 1 : -1;
-        const mx = x + way * away;
-        const my = top + item.offsetTop + parseFloat(getComputedStyle(mark).top) + box / 2;
-        const from = my + (wide ? 74 : 40);
-        const near = mx - (way * box) / 2;
+        const tipX = x + way * (parseFloat(style[right ? 'left' : 'right']) - axis + 3);
+        const tipY = top + item.offsetTop + parseFloat(style.top) + box - 3;
+        const from = tipY + (wide ? 46 : 22);
         const wx = at(from);
-        front += `<path class="twig" stroke-width="${wide ? 9 : 5}" d="M${round(wx)} ${round(from)}C${round(wx + way * 4)} ${round(from - (from - my) * 0.75)} ${round(near - way * (near - wx) * way * 0.5)} ${round(my)} ${round(near)} ${round(my)}"/>`;
-        const bend = [wx + (near - wx) * 0.32, my + (from - my) * 0.2];
-        front += leaf(bend[0], bend[1], way * chance(-12, 8), 40 * size);
-        front += leaf(bend[0], bend[1], way * chance(28, 48), 32 * size);
-        front += leaf(wx, from - 8 * size, -way * chance(40, 62), 36 * size);
-      }
+        svg += `<path class="stem" stroke-width="${wide ? 8 : 5}" d="M${round(wx)} ${round(from)}Q${round(wx + (tipX - wx) * 0.7)} ${round(from - 4)} ${round(tipX)} ${round(tipY)}"/>`;
 
-      // Leaves along the limb, and at its tip
-      for (let y = start - 70 * size, side = 1; y > tip + 40 * size; y -= chance(58, 92) * size, side = -side)
-        front += leaf(at(y), y, side * chance(38, 62), chance(24, 34) * size);
-      for (const turn of [-52, -4, 46]) front += leaf(at(tip), tip + 4, turn, 44 * size);
+        // Between the things: a leaf to the other side, and now and then a tendril
+        const between = (last + from) / 2;
+        svg += leaf(at(from - 30 * size), from - 30 * size, -way * chance(52, 74), chance(50, 64) * size);
+        if (last - from > 90) svg += leaf(at(between), between, way * chance(50, 72), chance(38, 50) * size);
+        if ((n + i) % 2 === 0) svg += tendril(at(between + 34 * size), between + 34 * size, -way, chance(44, 56) * size);
+        last = from;
+      });
 
-      all += `<g class="part">${front}</g>`;
-
-      // Loose leaves around the limb, which are gone when you are close
-      const cy = (top + bottom) / 2;
-      const rx = apart * 0.62;
-      const ry = height / 2 + 60 * size;
-      for (let n = 0; n < 60; n++) {
-        const angle = chance(0, 2 * Math.PI);
-        const far = Math.sqrt(chance(0.04, 1.12));
-        loose += leaf(x + Math.cos(angle) * rx * far, cy + Math.sin(angle) * ry * far, chance(-70, 70), chance(34, 62) * size);
-      }
+      // The tip
+      svg += tendril(at(tip + 50 * size), tip + 50 * size, -turned, 58 * size);
+      svg += leaf(at(tip), tip + 6, -46, 46 * size, false) + leaf(at(tip), tip + 6, 44, 52 * size, true) + leaf(at(tip), tip + 6, -3, 40 * size, true);
+      limbsDrawn += group(svg);
     });
 
-    world.querySelectorAll('.loose, .wood').forEach(old => old.remove());
+    pieces.sort((a, b) => a.depth - b.depth);
+    const g = ground;
+    const far = 460 * size;
+    const hill = `<path class="hill" d="M${middle - far} ${g + 34 * size}Q${middle} ${g - 44 * size} ${middle + far} ${g + 34 * size}Q${middle} ${g + 62 * size} ${middle - far} ${g + 34 * size}Z"/>`;
+
+    world.querySelector('.wood')?.remove();
     world.insertAdjacentHTML(
       'afterbegin',
-      `<svg class="loose" width="1" height="1" aria-hidden="true">${loose}</svg>` +
-        `<svg class="wood" width="1" height="1" aria-hidden="true">${all}</svg>`,
+      `<svg class="wood" width="1" height="1" aria-hidden="true">${pieces.map(piece => piece.svg).join('')}${hill}${limbsDrawn}</svg>`,
     );
 
-    // What you should see of it from inside: from the tips to where the limbs come together
-    const top = Math.min(...places.map(place => place.top)) - 90 * size;
     const letters = parseFloat(getComputedStyle(limbs[0].querySelector('h2')).fontSize);
-    return { places, wide, middle, top, bottom: ground - trunk * 0.3, across: 3 * apart, letters };
+    return { places, wide, middle, bottom: ground + 50 * size, trunk: trunk + 50 * size, across: 3 * apart, letters };
+  },
+
+  // The clouds that hide what is higher up. They cover everything from the top of the window down to the line
+  clouds(svg, width, line) {
+    const puffs = (up, small, large, shift) => {
+      let shape = `M-80-40H${width + 80}V${line - up - 24}H-80Z`;
+      for (let x = -40, n = shift; x < width + 80; n++) {
+        const r = small + (large - small) * (0.5 + 0.5 * Math.sin(n * 2.4));
+        const y = line - up - r * 0.62;
+        shape += `M${Math.round(x - r)} ${Math.round(y)}a${Math.round(r)} ${Math.round(r)} 0 1 1 ${Math.round(2 * r)} 0a${Math.round(r)} ${Math.round(r)} 0 1 1 ${Math.round(-2 * r)} 0`;
+        x += r * 1.25;
+      }
+      return shape;
+    };
+    const big = Math.min(1, 0.55 + width / 2400);
+    svg.setAttribute('height', line + 10);
+    svg.innerHTML = [puffs(0, 26 * big, 44 * big, 1), puffs(15 * big, 28 * big, 52 * big, 4), puffs(33 * big, 30 * big, 50 * big, 8)]
+      .map((shape, n) => `<path class="c${n}" d="${shape}"/>`)
+      .join('');
   },
 };

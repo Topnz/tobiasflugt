@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fra Minecraft til ingeniørstudie | Tobias Flugt</title>
-  <meta name="description" content="Et træ med tre grene: uddannelse, personligt og karriere.">
+  <meta name="description" content="En bønnestage med tre grene: uddannelse, personligt og karriere.">
   <meta property="og:title" content="Fra Minecraft til ingeniørstudie | Tobias Flugt">
-  <meta property="og:description" content="Et træ med tre grene: uddannelse, personligt og karriere.">
+  <meta property="og:description" content="En bønnestage med tre grene: uddannelse, personligt og karriere.">
   <meta property="og:image" content="https://tobiasflugt.dk/pictures/deling.jpg">
   <meta name="theme-color" content="#121d2b">
   <link rel="icon" type="image/png" href="pictures/favicon.png">
@@ -34,14 +34,14 @@
     <script>slideMenu()</script>
   </header>
   <main class="page">
-    <!-- With the script the tree stands on top of this -->
+    <!-- With the script the beanstalk stands on top of this -->
     <div class="foot">
       <h1>Fra Minecraft til ingeniørstudie</h1>
-      <p class="intro">Mig i den korte udgave. <span class="how">Klik på træet for at gå ind i det.</span></p>
+      <p class="intro">Mig i den korte udgave. <span class="how">Klatr op ad en gren.</span></p>
     </div>
-    <!-- The tree: three limbs, each with the oldest first. js/tree/ hides them in a tree you can go into -->
+    <!-- Three limbs, each with the oldest first. js/tree/ makes them a beanstalk you can climb -->
     <div class="stage">
-      <a class="door" href="#grene" aria-label="Gå ind i træet" hidden><canvas></canvas></a>
+      <svg class="clouds" width="100%" aria-hidden="true"></svg>
       <div class="world">
         <section class="limb" id="uddannelse">
           <h2><a href="#uddannelse"><span>Uddannelse</span></a></h2>
@@ -152,7 +152,7 @@
       </div>
     </div>
     <div class="branches" role="group" aria-label="Vælg gren" hidden>
-      <a href="#grene">Alle grene</a>
+      <a href="#">Alle grene</a>
       <a href="#uddannelse">Uddannelse</a>
       <a href="#personligt">Personligt</a>
       <a href="#karriere">Karriere</a>
@@ -185,7 +185,6 @@
     </div>
   </footer>
   <script src="js/tree/draw.js"></script>
-  <script src="js/tree/outside.js"></script>
   <script src="js/tree/camera.js"></script>
   <i id="ready" hidden></i>
 </body>

@@ -135,12 +135,19 @@ const tree = {
       const many = Math.round(90 * (1 + below));
       for (let n = 0; n <= many; n++) {
         const t = -below + (n / many) * (1 + below);
-        const turn = (i * 2 * Math.PI) / 3 + t * 2.6 * Math.PI;
-        const out = soft(Math.max(0, (t - 0.42) / 0.58));
+        const turn = (i * 2 * Math.PI) / 3 + t * (t < 0 ? 1.9 : 2.5) * Math.PI;
+        const u = Math.max(0, (t - 0.42) / 0.58); // how far out on the limb
+        const out = soft(u);
+        const up = (t + below) * (foot - start); // how far from the ground
+        // The trunk leans a little from side to side. The limbs rise, level out and rise again, and the middle one bends
+        const lean = 20 * size * Math.sin(up / (150 * size)) * Math.min(1, up / (120 * size));
+        const bend = i === 1 ? 17 * size * Math.sin(2 * Math.PI * u) : 0;
+        const arch = i === 1 ? 0 : (wide ? 30 : 17) * Math.sin(2 * Math.PI * u) + (wide ? 5 : 2) * Math.sin(5 * Math.PI * u);
         low.push({
-          x: (middle + 30 * size * Math.sin(turn)) * (1 - out) + x * out,
-          y: foot - (foot - start) * t,
-          w: size * (56 - 12 * Math.max(t, 0) + 40 * Math.exp(-(t + below) * 22)),
+          x: (middle + lean + 33 * size * Math.sin(turn)) * (1 - out) + x * out + bend,
+          y: foot - (foot - start) * t - arch,
+          // Thinner where the three wind around each other, so they lie side by side and do not cut into each other
+          w: size * (47 - 3 * out + 2.5 * Math.sin(up / (38 * size) + i) + 34 * Math.exp(-up / (17 * size))),
           depth: Math.cos(turn) * (1 - out) + (i === 1 ? 0.2 : 0),
         });
       }
@@ -151,10 +158,7 @@ const tree = {
         const piece = steps.slice(n, n + PIECE + 1);
         const p = piece[Math.min(3, piece.length - 2)];
         const around = n > PIECE ? band(p, piece[piece.length - 1]) : '';
-        // Darker towards the ground, like old wood. That also makes the heading easy to read
-        const old = 0.72 * soft(Math.min(1, Math.max(0, (p.y - (fork - 230 * size)) / (240 * size))));
-        const shade = old ? `<g class="old" opacity="${old.toFixed(2)}">${stalk(piece, '')}</g>` : '';
-        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + shade + around, 'piece', `data-s="${n * 5 * size}"`) });
+        pieces.push({ depth: p.depth, svg: group(stalk(piece, kind) + around, 'piece', `data-s="${n * 5 * size}"`) });
       }
 
       // The limb, with a thin stalk that winds around it: half of the way behind it, half in front
@@ -201,7 +205,7 @@ const tree = {
         pieces.push({ depth: what === 'leaf' ? 5 : -5, svg: group(svg, 'sprout') });
       };
       const spots = [
-        [[0.22, -1, 'twig', 46], [0.5, -1, 'leaf', 30], [0.6, 1, 'twig', 50], [0.71, -1, 'curl', 40], [0.8, 1, 'leaf', 34], [0.87, -1, 'leaf', 26]],
+        [[0.22, -1, 'twig', 46], [0.5, -1, 'leaf', 30], [0.6, 1, 'twig', 50], [0.72, 1, 'curl', 40], [0.8, 1, 'leaf', 34], [0.87, -1, 'leaf', 26]],
         [[0.3, 1, 'leaf', 30], [0.52, -1, 'leaf', 28], [0.64, 1, 'twig', 44], [0.74, -1, 'curl', 40]],
         [[0.2, 1, 'curl', 42], [0.48, 1, 'leaf', 28], [0.66, -1, 'twig', 50], [0.7, 1, 'leaf', 32], [0.78, -1, 'curl', 40], [0.87, 1, 'leaf', 28]],
       ];

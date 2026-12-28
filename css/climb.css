@@ -35,6 +35,11 @@
 .climb .intro {
   font-weight: 600;
 }
+.climb.whole h1,
+.climb.whole .intro,
+.left-behind {
+  text-shadow: 0 0.04em 0.35em rgb(10 38 34 / 0.6); /* so it can be read on the wood */
+}
 .climb .intro {
   margin-top: 0.75rem;
 }
@@ -170,9 +175,6 @@
   overflow: visible;
   pointer-events: none;
 }
-.old path {
-  fill: #2d6b3f;
-}
 .band {
   fill: rgb(255 255 255 / 0.2);
 }
@@ -180,16 +182,16 @@
   stroke-width: 0.8;
 }
 .s0 {
-  stroke: #7db75c;
-  fill: #7db75c;
+  stroke: #6cab50;
+  fill: #6cab50;
 }
 .s1 {
-  stroke: #96c96f;
-  fill: #96c96f;
+  stroke: #80b95c;
+  fill: #80b95c;
 }
 .s2 {
-  stroke: #6aa851;
-  fill: #6aa851;
+  stroke: #589a48;
+  fill: #589a48;
 }
 .thin,
 .stem,
@@ -203,7 +205,7 @@
   stroke: #467f43;
 }
 .stem {
-  stroke: #7db75c;
+  stroke: #6cab50;
 }
 .shine {
   stroke: rgb(255 255 255 / 0.22);

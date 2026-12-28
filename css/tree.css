@@ -87,6 +87,14 @@
   hyphens: auto;
   overflow-wrap: break-word;
 }
+.limb li img {
+  max-width: 22rem;
+  margin-top: 0.9rem;
+  border-radius: 1rem;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  object-position: 62%;
+}
 .limb .when {
   color: rgb(255 255 255 / 0.78);
   font-weight: 700;
@@ -140,7 +148,7 @@
     padding-inline: 0 calc(var(--axis) + var(--reach) + var(--mark) + 1.5rem);
     text-align: right;
   }
-  .limb li:nth-child(even) > p {
+  .limb li:nth-child(even) > :is(p, img) {
     margin-left: auto;
   }
   .limb li:nth-child(even) .mark {

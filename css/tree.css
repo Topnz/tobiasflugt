@@ -1,0 +1,150 @@
+/* The page about me: three limbs of a tree, with a twig for each thing.
+   This is the tree as a plain list, which is all you see without JavaScript. climb.css makes it a tree you can climb */
+
+.forest {
+  --ground: #8cc067;
+  --leaf: #8cc067;
+  --bark: #12303a; /* inside the round marks and the signs */
+  position: relative;
+  color: #fff;
+  background: none;
+}
+/* The sky. It is an element of its own, so the camera can move it */
+.forest::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#121d2b, #14384c 35%, #1d5145 68%, #234a2e);
+  transform-origin: top;
+}
+.forest footer,
+.forest .links a:hover {
+  color: #fff;
+}
+
+.page {
+  padding: clamp(2rem, 6vw, 5rem) var(--edge) 0;
+}
+.forest h1 {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  max-width: 9em;
+  font-size: clamp(2rem, 11vw, 4.75rem);
+  line-height: 1;
+}
+.intro,
+.ask {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.intro {
+  margin-top: 1rem;
+}
+.ask {
+  margin-top: 3rem;
+}
+.how {
+  display: none;
+}
+
+/* A limb */
+.limb {
+  --axis: 0.5rem; /* where the wood is, from the left */
+  --reach: clamp(1.1rem, 6vw, 1.75rem); /* from the wood to the round mark */
+  --mark: clamp(2.75rem, 14vw, 3.5rem);
+  position: relative;
+  max-width: 40rem;
+  margin-top: 4rem;
+}
+.limb h2 {
+  font-size: clamp(1.9rem, 10.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.limb h2 a {
+  text-decoration: none;
+}
+.limb ol {
+  list-style: none;
+  padding-top: 2.5rem;
+}
+
+/* One thing on the limb: the round mark and the text */
+.limb li {
+  position: relative;
+  min-height: 8rem;
+  padding: 0 0 3rem calc(var(--axis) + var(--reach) + var(--mark) + 1rem);
+}
+.limb h3 {
+  margin: 0.1rem 0 0.4rem;
+  font-size: clamp(1.25rem, 6.6vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.limb li > p {
+  max-width: 24em;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.limb .when {
+  color: rgb(255 255 255 / 0.78);
+  font-weight: 700;
+}
+.mark {
+  position: absolute;
+  top: calc(1.05rem - var(--mark) / 2);
+  left: calc(var(--axis) + var(--reach));
+  width: var(--mark);
+  height: var(--mark);
+  padding: calc(var(--mark) * 0.14);
+  border: 3px solid var(--leaf);
+  border-radius: 50%;
+  background: var(--bark);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    background 0.25s,
+    stroke 0.25s,
+    rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.limb li:hover .mark {
+  background: var(--pick);
+  stroke: var(--ink);
+  rotate: -10deg;
+}
+
+/* Wide screens: the wood in the middle, and twigs to both sides */
+@media (min-width: 48rem) {
+  .limb {
+    --axis: 50%;
+    --reach: clamp(2.5rem, 4.5vw, 4rem);
+    --mark: clamp(4rem, 7vw, 5.5rem);
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  .limb h2 {
+    font-size: 3.5rem;
+  }
+  .limb h3 {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+  }
+  .limb li {
+    padding-bottom: 2.5rem;
+    padding-left: calc(var(--axis) + var(--reach) + var(--mark) + 1.5rem);
+  }
+  .limb li:nth-child(even) {
+    padding-inline: 0 calc(var(--axis) + var(--reach) + var(--mark) + 1.5rem);
+    text-align: right;
+  }
+  .limb li:nth-child(even) > p {
+    margin-left: auto;
+  }
+  .limb li:nth-child(even) .mark {
+    left: auto;
+    right: calc(var(--axis) + var(--reach));
+  }
+}

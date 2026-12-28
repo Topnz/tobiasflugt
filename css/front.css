@@ -11,7 +11,6 @@
   --size: min(21.5vw, var(--window) * 0.11);
   --top: max(4.7rem, var(--window) * 0.4 - var(--size) * 2.5);
   --foot: calc(var(--top) + var(--size) * 2.5);
-  --ground: rgb(255 255 255 / 0.85); /* the line in the footer */
   position: relative;
   height: 100vh;
   height: 100svh;

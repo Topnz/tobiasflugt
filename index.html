@@ -19,8 +19,6 @@
   <link rel="stylesheet" href="css/front.css">
   <link rel="stylesheet" href="css/views.css">
   <script src="js/menu.js"></script>
-  <script src="js/curves.js" defer></script>
-  <script src="js/footer-plane.js" defer></script>
 </head>
 <body class="front">
   <header>
@@ -41,24 +39,6 @@
     <div class="view ridge nuuk"></div>
   </main>
   <footer>
-    <div class="land" aria-hidden="true">
-      <!-- North America: a butte and a cactus -->
-      <svg class="scene far-off" viewBox="0 0 60 42" style="--w: 60"><path d="M2 40L8 28H11V14H27V28H30L38 40M11 28H27M48 40V22q0-3 2.500-3t2.500 3V40M48 33h-2q-2.500 0-2.500-2.500V26M53 30h2q2.500 0 2.500-2.500V23"/></svg>
-      <!-- South America: the statue in Rio -->
-      <svg class="scene far-off" viewBox="0 0 52 42" style="--w: 52"><path d="M2 40C12 38 14 22 24 20H28C38 22 40 38 50 40M24 20L25 11.500M28 20L27 11.500M18 11.500H34M26 9a2 2 0 1 0 0-4a2 2 0 1 0 0 4"/></svg>
-      <!-- Antarctica: an iceberg and a penguin -->
-      <svg class="scene" viewBox="0 0 56 42" style="--w: 56"><path d="M2 40L10 22L18 26L24 12L32 24L36 40M24 12L22 24L27 30M43 40C40 31 41 22 46 22S52 31 49 40ZM51 25.500l3 1M46 40C44.500 35 45 31 47.500 28"/></svg>
-      <!-- Europe: mountains, pines and a camp -->
-      <svg class="scene" viewBox="18 0 182 42"><path d="M-3000 40H3260M18 40l24-28 11 13 8-9 21 24M34 21l8 4 7-4M98 40v-6M91 34h14l-3.500-7h2L98 15l-5.500 12h2zM114 40v-6M107 34h14l-3.500-7h2L114 15l-5.500 12h2zM130 40l20-24 20 24M150 16l3-4M150 16l-3-4M143 40l7-13 7 13M184 40l6-7 6 7M185 34l10 6M190 32c-5-5 0-8 0-12 4 4 5 8 0 12"/></svg>
-      <!-- Africa: an acacia and a giraffe -->
-      <svg class="scene" viewBox="0 0 70 42" style="--w: 70"><path d="M14 40C17 30 13 24 8 18M14.500 27C18 23 22 21 25 17M1 17C4 8 16 5 25 8C36 5 44 10 46 17ZM50 40V29L60 27V40M53.500 40V28.500M57 40V28M60 27L62 11L68 14M62 11L61 8M50 29L48 34"/></svg>
-      <!-- Asia: a pagoda -->
-      <svg class="scene far-off" viewBox="0 0 44 42" style="--w: 44"><path d="M22 11V5M9 19Q18 18 22 11Q26 18 35 19ZM14 19V25M30 19V25M5 30Q13 29 16 25H28Q31 29 39 30ZM10 30V40M34 30V40M18 40V34H26V40"/></svg>
-      <!-- Oceania: the opera house in Sydney -->
-      <svg class="scene far-off" viewBox="0 0 60 42" style="--w: 60"><path d="M2 40V36H58V40M6 36C6 26 12 18 20 14C22 22 21 30 18 36M18 36C19 26 25 14 35 8C38 18 36 28 31 36M33 34C36 26 41 20 48 17C50 24 49 31 45 36M47 36C48 31 51 27 56 25C57 29 56 33 54 36"/></svg>
-      <!-- The plane (js/footer-plane.js) -->
-      <svg class="lander" viewBox="0 0 24 24"><path d="M23 12c0-1-1-1.700-2.400-1.700H15L9.500 2H7.300l2.600 8.300H5L3 7.800H1.300L2.500 12 1.300 16.200H3l2-2.500h4.900L7.300 22h2.200L15 13.700h5.600C22 13.700 23 13 23 12z"/></svg>
-    </div>
     <!-- The buttons that change the view -->
     <div class="places" role="group" aria-label="Vælg udsigt" hidden>
       <button type="button" data-place="nuuk" aria-pressed="true">Nuuk</button>

@@ -1,0 +1,195 @@
+/* The tree you can climb (js/tree/). The script puts these on <main>:
+   climb  always. The page is turned around: you start at the foot and scroll up, from the oldest to the newest
+   whole  you see the whole tree
+   close  you are at one limb, which has the class here */
+
+.climb {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 1.5rem 0 0;
+}
+.climb .ask,
+.climb .foot {
+  margin: 0;
+  padding-inline: var(--edge);
+  text-align: center;
+}
+.climb .ask {
+  text-wrap: balance;
+}
+.climb h1 {
+  max-width: none;
+  font-size: clamp(1.6rem, 10vw, 3.75rem);
+}
+.climb .intro {
+  margin-top: 0.75rem;
+}
+.climb .how {
+  display: inline-block;
+}
+.climb + footer {
+  margin-top: 0;
+}
+.climb.close .foot {
+  position: absolute;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The camera looks at the world through the stage. Limbs and drawings are placed in the world by draw.js */
+.climb .stage {
+  position: relative;
+  overflow: clip;
+}
+.climb .world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.climb.close.still .stage {
+  -webkit-mask: linear-gradient(#000 calc(100% - 13rem), transparent calc(100% - 3rem));
+  mask: linear-gradient(#000 calc(100% - 13rem), transparent calc(100% - 3rem));
+} /* the limb goes on down to the trunk */
+
+/* The drawings */
+.wood,
+.crown {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.wood {
+  fill: var(--leaf);
+}
+.wood .twig {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-linecap: round;
+}
+.wood .hill {
+  fill: #3f7a45;
+}
+.crown .shade {
+  fill: #1c5a48;
+  transition: fill 0.3s;
+}
+.climb .limb,
+.part,
+.loose {
+  transition: opacity 0.6s;
+}
+.close .crown > *,
+.close .limb:not(.here),
+.close .part:not(.here) {
+  opacity: 0;
+}
+
+/* A limb, turned around as well */
+.climb .limb {
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  max-width: none;
+  margin: 0;
+}
+.climb ol {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0;
+}
+
+/* The sign on each limb. From afar it hangs in the middle of the wood, and all of the limb can be pressed */
+.climb h2 span {
+  display: inline-block;
+  padding: 0.22em 0.65em 0.28em;
+  border: 4px solid var(--leaf);
+  border-radius: 99px;
+  background: var(--bark);
+  white-space: nowrap;
+  transition:
+    translate 1s cubic-bezier(0.6, 0, 0.3, 1),
+    background 0.25s,
+    color 0.25s;
+}
+.climb.whole h2 span {
+  translate: var(--middle) 0;
+}
+.whole h2 a::after {
+  content: "";
+  position: absolute;
+  inset: -3rem auto -2rem var(--from);
+  width: var(--wide);
+}
+.whole h2 a:hover span,
+.climb h2 a:focus-visible span {
+  background: var(--pick);
+  color: var(--ink);
+}
+.climb h2 a:focus-visible {
+  outline: none;
+}
+.climb h2 a:focus-visible span {
+  outline: 6px solid #fff;
+  outline-offset: 6px;
+}
+.close h2 a {
+  cursor: default;
+}
+
+/* The texts are too small to read from afar. Up close they come as you climb */
+.climb li > :not(.mark) {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.climb.close li.seen > :not(.mark) {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+/* The bar for going to another limb or back out */
+.branches {
+  position: sticky;
+  z-index: 8;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  order: -1; /* under the tree, although the page is turned around */
+  align-self: center;
+  display: flex;
+  margin-top: -4.25rem;
+  padding: 0.3rem;
+  border-radius: 99px;
+  background: rgb(21 33 46 / 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    0 6px 24px rgb(10 20 35 / 0.3),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.branches[hidden] {
+  display: none;
+}
+.branches a {
+  padding: 0.5rem clamp(0.3rem, 2vw, 1.1rem);
+  border-radius: 99px;
+  font-size: clamp(0.7rem, 3.4vw, 1rem);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.branches a:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.branches [aria-current] {
+  background: var(--pick) !important;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .climb * {
+    transition: none !important;
+  }
+}

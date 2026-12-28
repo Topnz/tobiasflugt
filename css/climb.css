@@ -101,10 +101,21 @@
   left: 0;
   transform-origin: 0 0;
 }
-.climb.close.still .stage {
-  -webkit-mask: linear-gradient(#000 calc(100% - 13rem), transparent calc(100% - 3rem));
-  mask: linear-gradient(#000 calc(100% - 13rem), transparent calc(100% - 3rem));
-} /* the limb goes on down to the trunk */
+/* Up close a shadow hides where the limb comes from. It comes on the way in, and stays when you go from limb to limb */
+@property --bottom {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.climb .stage {
+  --shadow: linear-gradient(#000 calc(100% - 14rem), rgb(0 0 0 / var(--bottom)) calc(100% - 4rem));
+  -webkit-mask: var(--shadow);
+  mask: var(--shadow);
+  transition: --bottom 0.5s;
+}
+.climb.close .stage {
+  --bottom: 0;
+}
 
 /* The drawing. Each stalk has its own green, and a thin edge that closes the joints between its pieces */
 .wood {
@@ -165,9 +176,18 @@
   fill: #3f7a45;
 }
 
+/* The limbs take over from each other while the camera moves the fastest, so you hardly see it */
 .climb .limb,
 .part {
-  transition: opacity 0.6s;
+  transition: opacity 0.5s 0.3s;
+}
+.close .limb.here,
+.close .part.here {
+  transition: opacity 0.4s 0.12s;
+}
+.close .limb:not(.here),
+.close .part:not(.here) {
+  transition: opacity 0.32s 0.45s;
 }
 .close .limb:not(.here),
 .close .part:not(.here) {

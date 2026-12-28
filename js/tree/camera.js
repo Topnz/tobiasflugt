@@ -89,7 +89,7 @@
         steps.push({ transform: css({ k, x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part }) });
       } else {
         // From limb to limb: a little back, over, and in again
-        const k = b.k * (1 - 0.45 * Math.sin(Math.PI * e));
+        const k = b.k * (1 - 0.22 * Math.sin(Math.PI * e));
         const from = { x: (middle.x - a.x) / a.k, y: (middle.y - a.y) / a.k };
         const to = { x: (middle.x - b.x) / b.k, y: (middle.y - b.y) / b.k };
         const at = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e };
@@ -139,6 +139,7 @@
     // Before: where is everything in the window? It may be in the middle of a flight
     const now = new DOMMatrix(getComputedStyle(world).transform);
     const stageTop = stage.getBoundingClientRect().top;
+    const hop = place && here; // from limb to limb
     const sky = document.body.getBoundingClientRect();
     flights.forEach(flight => flight.cancel());
 
@@ -166,7 +167,7 @@
         { duration: FLIGHT, easing: 'ease-in-out', pseudoElement: '::before' },
       ),
     );
-    for (const part of [foot, ask, bar, document.querySelector('footer')])
+    for (const part of hop ? [] : [foot, ask, bar, document.querySelector('footer')])
       flights.push(part.animate({ opacity: [0, 0, 1] }, { duration: FLIGHT }));
   }
 

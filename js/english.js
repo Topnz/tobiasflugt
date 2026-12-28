@@ -94,7 +94,7 @@ const english = {
   'Den lyse golden retriever Fica ligger på en mark med en tot græs i munden':
     'Fica, a pale golden retriever, lies in a field with a tuft of grass in her mouth',
   'Indtil videre': 'So far',
-  '40 lande og områder': '40 countries and territories',
+  '41 lande og områder': '41 countries and territories',
   'Se dem på kortet': 'See them on the map',
   ', og flyv med fra tur til tur.': ', and fly along from trip to trip.',
   Karriere: 'Career',
@@ -117,14 +117,14 @@ const english = {
     'My own app, which locks Instagram, TikTok and whatever else you get lost in. Right now I am testing it on myself.',
 
   // Travels
-  '40 lande og et lille fly | Tobias Flugt': '40 countries and a small plane | Tobias Flugt',
+  '41 lande og et lille fly | Tobias Flugt': '41 countries and a small plane | Tobias Flugt',
   'Steder, jeg har været, fra Grønland til Zimbabwe.': 'Places I have been, from Greenland to Zimbabwe.',
   'Verdenskort, hvor de lande, jeg har besøgt, er hvide, og lande, jeg kun har mellemlandet i, er grå':
     'World map. The countries I have visited are white, and the ones where I only changed planes are grey',
   'Vis på kortet': 'Show on the map',
   Verden: 'World',
   Europa: 'Europe',
-  '40 lande og områder indtil videre': '40 countries and territories so far',
+  '41 lande og områder indtil videre': '41 countries and territories so far',
   'Afspil turen': 'Play the trip',
   'Tag turen igen': 'Take it again',
   'Jeg var med til COP31, FN’s klimatopmøde.': 'I took part in COP31, the UN climate summit.',

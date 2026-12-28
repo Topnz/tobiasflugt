@@ -28,7 +28,12 @@
 }
 
 /* The rocks and the person, in front of everything. The photo ends in black, where the footer begins */
-.front::after {
+/* It is all in main, so a swipe moves all of it (swipe.js) */
+.front main {
+  position: absolute;
+  inset: 0;
+}
+.front main::after {
   content: "";
   position: absolute;
   z-index: 1;

@@ -11,7 +11,8 @@
   let swipe = null;
   let leaving = false;
 
-  const pageAt = way => links[here - Math.sign(way)]; // the finger goes left to the page on the right
+  // The finger goes left to the page on the right. The pages go in a ring: after the last comes the first
+  const pageAt = way => links[(here - Math.sign(way) + links.length) % links.length];
   const move = x => parts.forEach(part => (part.style.translate = x ? x + 'px' : ''));
 
   const taken = element => {
@@ -31,32 +32,29 @@
     if (!swipe.going) {
       const way = e.clientX - swipe.x;
       if (Math.abs(way) < 10) return;
-      Object.assign(swipe, { going: true, x: e.clientX, last: e }); // from here, so nothing jumps
-      const next = pageAt(way);
-      if (next) fetch(next.href).catch(() => {}); // so it is here when you let go
+      Object.assign(swipe, { going: true, x: swipe.x + 10 * Math.sign(way) }); // from here, so nothing jumps
+      fetch(pageAt(way).href).catch(() => {}); // so it is here when you let go
       document.documentElement.classList.add('swiping');
-      return;
     }
     const time = e.timeStamp - swipe.last.timeStamp;
     if (time > 0) swipe.speed = 0.6 * ((e.clientX - swipe.last.clientX) / time) + 0.4 * swipe.speed;
     swipe.last = e;
     swipe.way = e.clientX - swipe.x;
-    if (!lessMotion.matches) move(swipe.way * (pageAt(swipe.way) ? 0.5 : 0.15)); // it holds back when there is no page there
+    if (!lessMotion.matches) move(swipe.way * 0.5);
   });
 
   addEventListener('pointerup', e => {
     if (e.pointerId !== swipe?.id) return;
     const { way, speed } = swipe;
-    const next = way && pageAt(way);
     const onward = speed * Math.sign(way); // towards the next page, or back again
-    const enough = (Math.abs(way) > 30 && onward > 0.3) || (Math.abs(way) > innerWidth * 0.3 && onward > -0.2);
-    if (!next || !enough) return slideBack();
+    const enough = (Math.abs(way) > 20 && onward > 0.25) || (Math.abs(way) > innerWidth * 0.25 && onward > -0.2);
+    if (!enough) return slideBack();
     swipe = null;
     leaving = true;
     try {
       sessionStorage.setItem('swipe', way < 0 ? 'next' : 'last'); // read by menu.js on the next page
     } catch {}
-    location.href = next.href;
+    location.href = pageAt(way).href;
   });
   addEventListener('pointercancel', e => {
     if (e.pointerId === swipe?.id) slideBack();

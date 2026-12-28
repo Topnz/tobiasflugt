@@ -1,6 +1,6 @@
 // Paints the whole beanstalk on a canvas while you see it from afar.
-// The drawing itself is an SVG (draw.js), but a phone cannot redraw that many times a second, and then the leaves,
-// which are part of the page, come before the wood they sit on. A canvas is fast enough. Up close you see the SVG.
+// The drawing itself is an SVG (draw.js), and the large leaves are part of the page, but a phone cannot redraw all that
+// many times a second. A canvas is fast enough. Up close you see the SVG and the page itself.
 // The SVG is read into nodes, and grow.js changes them: show, turn, wide, tall, dx, dy, top and drawn.
 
 tree.painter = (stage, world) => {
@@ -11,6 +11,7 @@ tree.painter = (stage, world) => {
   const ctx = canvas.getContext('2d');
 
   let nodes = [];
+  let largeOnes = [];
   let byElement = new Map();
   let camera; // where the canvas is, and how large everything is on it
 
@@ -53,7 +54,59 @@ tree.painter = (stage, world) => {
     return node;
   }
 
+  // A large leaf with its picture, just as climb.css makes it. x and y is the corner it grows from
+  function readLarge(mark, { x, y, box, big, way }) {
+    const node = { element: mark, show: 1, turn: 0, wide: 1, tall: 1, dx: 0, dy: 0, top: null, drawn: 1, x, y };
+    byElement.set(mark, node);
+    const limb = { element: mark.closest('.limb') };
+    [limb.x, limb.y] = limb.element.style.transformOrigin.split(' ').map(parseFloat);
+    limb.x += parseFloat(limb.element.style.left);
+    limb.y += parseFloat(limb.element.style.top);
+
+    const [r, s] = [box * 0.62, box * 0.06]; // the large and the small corners
+    const [near, far] = [r * (1 - Math.SQRT1_2), box - r * (1 - Math.SQRT1_2)];
+    const upper = `A${r} ${r} 0 0 1 ${r} 0H${box - s}A${s} ${s} 0 0 1 ${box} ${s}V${box - r}A${r} ${r} 0 0 1 ${far} ${far}`;
+    const lower = `A${r} ${r} 0 0 1 ${box - r} ${box}H${s}A${s} ${s} 0 0 1 0 ${box - s}V${r}A${r} ${r} 0 0 1 ${near} ${near}`;
+    return Object.assign(node, {
+      limb,
+      big,
+      way,
+      box,
+      leaf: new Path2D(`M${near} ${near}${upper}${lower}Z`),
+      light: new Path2D(`M${near} ${near}${upper}Z`),
+      icon: new Path2D(mark.querySelector('path').getAttribute('d')),
+    });
+  }
+
   // ---- From nodes to the canvas ----
+
+  function paintLarge(node) {
+    const { limb, x, y, box, big, way } = node;
+    if (!node.wide || !node.tall || node.element.matches('.hid')) return;
+    ctx.save();
+    ctx.translate(limb.x, limb.y);
+    ctx.rotate((((limb.element.turned || 0) + (limb.element.swing || 0)) * Math.PI) / 180);
+    ctx.translate(x - limb.x, y - limb.y);
+    ctx.rotate(((node.element.turned || 0) * Math.PI) / 180);
+    ctx.scale(big, big);
+    ctx.rotate((node.turn * Math.PI) / 180);
+    ctx.scale(node.wide, node.tall);
+    ctx.save();
+    ctx.scale(way, 1); // the leaf is turned around on the left side, but not the picture
+    ctx.translate(0, -box);
+    ctx.fillStyle = '#3f8a4a';
+    ctx.fill(node.leaf);
+    ctx.fillStyle = '#4b9a52';
+    ctx.fill(node.light);
+    ctx.restore();
+    ctx.translate(way < 0 ? -box : 0, -box);
+    ctx.translate(box * 0.14, box * 0.14);
+    ctx.scale((box * 0.72) / 100, (box * 0.72) / 100);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 5;
+    ctx.stroke(node.icon);
+    ctx.restore();
+  }
 
   function paint(node) {
     if (node.show <= 0 || node.drawn <= 0 || !node.wide || !node.tall) return;
@@ -95,15 +148,16 @@ tree.painter = (stage, world) => {
     nodeOf: element => byElement.get(element),
 
     // Reads the drawing again, after it has been drawn
-    look() {
+    look({ large }) {
       byElement = new Map();
       const looks = {};
       nodes = [...world.querySelector('.wood').children].map(element => read(element, looks));
+      largeOnes = [...large].map(([mark, place]) => readLarge(mark, place));
     },
 
     // Puts the canvas where the beanstalk is. Nothing is painted far above the clouds
     place({ k, x, y, high, line }, { across, middle }) {
-      const sharp = Math.min(devicePixelRatio || 1, 3);
+      const sharp = Math.min(devicePixelRatio || 1, 2.5);
       const width = Math.min(stage.clientWidth, Math.ceil(across * k + 160));
       const left = Math.max(0, Math.round(middle * k + x - width / 2));
       const top = Math.max(0, Math.round(line - 60));
@@ -119,6 +173,7 @@ tree.painter = (stage, world) => {
       ctx.setTransform(camera.k, 0, 0, camera.k, camera.x, camera.y);
       ctx.lineCap = ctx.lineJoin = 'round';
       for (const node of nodes) paint(node);
+      for (const node of largeOnes) paintLarge(node);
     },
   };
 };

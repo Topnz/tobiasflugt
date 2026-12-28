@@ -37,6 +37,7 @@ const tree = {
     const middle = 1.5 * apart;
     const sky = skyOf(measures, ground + 140 * size);
     const tops = new Map(); // how high up each large leaf reaches from afar, on phones
+    const large = new Map(); // where the large leaves are from afar: the corner they grow from, how large, and to which side
 
     const places = limbs.map((limb, i) => {
       const x = middle + (i - 1) * apart;
@@ -259,7 +260,11 @@ const tree = {
         const tipY = top + item.offsetTop + parseFloat(style.top) + box - 3;
         const from = tipY + (wide ? 46 : 22);
         const wx = at(from);
-        if (wide) marks.push(far(from));
+        if (wide) {
+          marks.push(far(from));
+          large.set(item.querySelector('.mark'), { x: tipX - 3 * way, y: tipY + 3, box, big: 1.55, way });
+          item.querySelector('.mark').style.setProperty('--big', 1.55);
+        }
         near += `<path class="stem" pathLength="1" data-s="${far(from)}" stroke-width="${wide ? 8 : 5}" d="M${round(wx)} ${round(from)}Q${round(wx + (tipX - wx) * 0.7)} ${round(from - 4)} ${round(tipX)} ${round(tipY)}"/>`;
 
         // Between the things: a leaf to the other side, and now and then a tendril
@@ -292,8 +297,9 @@ const tree = {
           mark.classList.toggle('left', way < 0);
           mark.style.setProperty('--x', round(tipX - corner) + 'px');
           mark.style.setProperty('--y', round(y - (top + item.offsetTop + parseFloat(styles[n].top) + box)) + 'px');
-          mark.style.setProperty('--big', round(big * 10) / 10);
+          mark.style.setProperty('--big', big.toFixed(3));
           tops.set(mark, y - box * big);
+          large.set(mark, { x: tipX, y, box, big, way });
           marks.push(far(from));
 
           // Its stem, a leaf on the other side, and leaves and tendrils in between
@@ -371,7 +377,7 @@ const tree = {
       `<svg class="wood" width="1" height="1" aria-hidden="true">${behind}${pieces.map(piece => piece.svg).join('')}${hill}${before}${limbsDrawn}</svg>`,
     );
 
-    return { limbs, sprouts, places, tops, ...measures, middle, bottom: ground + 140 * size };
+    return { limbs, sprouts, places, tops, large, ...measures, middle, bottom: ground + 140 * size };
   },
 
   // A few quiet stars high up along a limb: most at the top, and none in the lower half. Some of them twinkle

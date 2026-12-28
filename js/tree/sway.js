@@ -19,7 +19,7 @@ tree.sway = world => {
   };
   const turn = (element, degrees) => {
     element.turned = degrees;
-    if (!painted || element.closest('.limb')) element.style.rotate = degrees.toFixed(3) + 'deg';
+    if (!painted || element.matches('.limb, span')) element.style.rotate = degrees.toFixed(3) + 'deg';
   };
 
   // Everything, some seconds later

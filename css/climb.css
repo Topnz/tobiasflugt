@@ -3,24 +3,6 @@
    whole  you see the whole beanstalk, up to the clouds
    close  you are at one limb, which has the class here */
 
-/* Not every browser waits for the script before it shows the page. Then the plain list must not be seen first.
-   If the script never comes, the list does */
-.js main:not(.climb),
-.js main:not(.climb) + footer {
-  visibility: hidden;
-  animation: anyway 0s 4s forwards;
-}
-.js main:not(.climb) {
-  height: 100vh;
-  overflow: hidden;
-}
-@keyframes anyway {
-  to {
-    visibility: visible;
-    height: auto;
-  }
-}
-
 .climb {
   display: flex;
   flex-direction: column-reverse;
@@ -188,6 +170,7 @@
 }
 .climb.close .stage {
   --bottom: 0;
+  touch-action: pan-y pinch-zoom; /* a finger to the side goes to the next limb */
 }
 
 /* From afar it is painted on a canvas (paint.js), and up close you see the drawing itself */
@@ -202,9 +185,18 @@
 .painted .wood {
   display: none;
 }
-.painted .mark:not(.hid),
+.painted .mark {
+  visibility: hidden;
+}
 .painted h2 span {
   will-change: transform, rotate; /* the wind turns them all the time, and then nothing else is painted again */
+}
+.climb.new *,
+.climb.new .stage {
+  transition: none !important;
+}
+.busy .clouds path {
+  animation-play-state: paused; /* while it grows, the phone has enough to do */
 }
 .climb.whole.still .stage {
   -webkit-mask: none;
@@ -221,8 +213,10 @@
   opacity: 0;
 }
 
-/* Nothing is there until it starts to grow */
-.climb.seed .paint,
+/* Nothing is there until it starts to grow. The canvas warms up meanwhile */
+.climb.seed .paint {
+  opacity: 0;
+}
 .climb.seed .world {
   visibility: hidden;
 }
@@ -415,7 +409,6 @@
   }
   .climb.whole .mark {
     translate: none;
-    scale: 1.55;
   }
   .climb.whole h2 span {
     scale: 1.2;
@@ -432,6 +425,20 @@
   transition: opacity 0.5s;
 }
 
+/* On a limb there is only the limb, and the bar to go on or back. The menu comes when you are all the way up */
+.forest > header {
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
+}
+.climbing:not(.top) > header {
+  visibility: hidden;
+  opacity: 0;
+}
+.climbing > footer {
+  display: none;
+}
+
 /* The bar for going to another limb or back out */
 .branches {
   position: sticky;
@@ -440,7 +447,8 @@
   order: -1; /* under the tree, although the page is turned around */
   align-self: center;
   display: flex;
-  margin-top: -4.25rem;
+  height: 3.1rem;
+  margin-block: -4.35rem 1.25rem; /* together with the height it takes no room */
   padding: 0.3rem;
   border-radius: 99px;
   background: rgb(21 33 46 / 0.86);
@@ -455,6 +463,8 @@
   display: none;
 }
 .branches a {
+  display: flex;
+  align-items: center;
   padding: 0.5rem clamp(0.3rem, 2vw, 1.1rem);
   border-radius: 99px;
   font-size: clamp(0.7rem, 3.4vw, 1rem);
@@ -462,6 +472,18 @@
   white-space: nowrap;
   text-decoration: none;
   transition: background 0.2s;
+}
+/* The arrow back to the whole beanstalk */
+.branches .back {
+  padding-inline: clamp(0.6rem, 2.5vw, 1rem);
+}
+.back svg {
+  width: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .branches a:hover {
   background: rgb(255 255 255 / 0.16);

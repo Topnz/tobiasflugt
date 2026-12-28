@@ -32,6 +32,7 @@
   const painter = wind && tree.painter(stage, world); // paints it from afar, when you stand still
   let painted = false;
   let whole; // the last view of the whole beanstalk
+  let heading = 0; // how high the heading is from afar. It is hidden when you are at a limb
 
   const placeOf = hash => limbs.find(limb => '#' + limb.id === hash) ?? null;
   const scrollToY = y => scrollTo({ top: y, behavior: 'instant' });
@@ -41,7 +42,7 @@
   // All of it in one window, but never so small that the signs are hard to read. The clouds take the rest
   function afar({ wide, trunk, across, letters }) {
     const line = wide ? CLOUDS : 92;
-    const room = Math.max(innerHeight - foot.offsetHeight - line, 200);
+    const room = Math.max(innerHeight - heading - line, 200);
     const fits = room / (TALLEST * (wide ? 1 : 0.9) + trunk);
     return { line, room, k: Math.min((stage.clientWidth - 12) / across, Math.max(fits, 15 / letters), 0.62) };
   }
@@ -52,7 +53,7 @@
   // How far up you see, as a place in the world
   const skyOf = (measures, bottom) => {
     const { k, room } = afar(measures);
-    return bottom - (room + foot.offsetHeight) / k;
+    return bottom - (room + heading) / k;
   };
 
   // k: how large, x and y: where the corner of the world is on the stage, high: the height of the stage
@@ -65,7 +66,7 @@
       return { k: 1, x: x - place.left, y: ABOVE - place.top, high };
     }
     const { k, line, room } = afar(map);
-    const high = line + room + foot.offsetHeight;
+    const high = line + room + heading;
     return { k, x: width / 2 - map.middle * k, y: high - map.bottom * k, high, line };
   }
 
@@ -106,6 +107,7 @@
   }
 
   function grown() {
+    page.classList.remove('busy');
     growing?.end();
     growing = null;
   }
@@ -119,6 +121,7 @@
     if (growing) {
       const time = growing.step(step);
       if (time === null) growing = null;
+      if (time === null || time > 3000) page.classList.remove('busy');
       if (time === null || time > 2600) wind.blow(true);
     }
     wind.move(step / 1000);
@@ -126,8 +129,40 @@
   }
 
   // Up close you start at the bottom of the limb
+  const lowest = () => stage.getBoundingClientRect().bottom + scrollY - innerHeight;
   function stand() {
-    scrollToY(here ? stage.getBoundingClientRect().bottom + scrollY - innerHeight : 0);
+    scrollToY(here ? lowest() : 0);
+    atTop();
+  }
+
+  // The menu comes back when you have climbed all the way up
+  function atTop() {
+    document.body.classList.toggle('top', scrollY < 60);
+  }
+  addEventListener('scroll', atTop, { passive: true });
+
+  // Before you leave a limb you climb down it, and the camera leaves from the ground
+  let climbing = 0;
+  function climbDown(then) {
+    const from = scrollY;
+    const way = lowest() - from;
+    const time = Math.min(1100, 400 + way * 0.3);
+    let part = 0;
+    let last = performance.now();
+    climbing = requestAnimationFrame(function step(now) {
+      part += Math.min(Math.max(now - last, 0), 40) / time;
+      last = now;
+      if (part > 0.94) {
+        climbing = 0;
+        return then();
+      }
+      scrollToY(from + way * slowly(part));
+      climbing = requestAnimationFrame(step);
+    });
+  }
+  function stopClimbing() {
+    cancelAnimationFrame(climbing);
+    climbing = 0;
   }
 
   // ---- The flights ----
@@ -169,7 +204,7 @@
 
   const seer = new IntersectionObserver(
     entries => entries.forEach(entry => entry.isIntersecting && entry.target.classList.add('seen')),
-    { rootMargin: '-14% 0px -4% 0px' },
+    { rootMargin: '-5% 0px -4% 0px' },
   );
 
   function show() {
@@ -182,6 +217,7 @@
   function mode() {
     page.classList.toggle('whole', !here);
     page.classList.toggle('close', !!here);
+    document.body.classList.toggle('climbing', !!here); // no menu and no footer up there
     page.classList.remove('still');
     for (const limb of limbs) {
       limb.classList.toggle('here', limb === here);
@@ -199,8 +235,15 @@
   }
 
   function go(place, calmly = true) {
+    stopClimbing();
+    swipe = null;
     if (place === here) return;
     calmly &&= !lessMotion.matches;
+    if (calmly && !place && lowest() - scrollY > 60) return climbDown(() => leave(place, calmly));
+    leave(place, calmly);
+  }
+
+  function leave(place, calmly) {
     clearTimeout(arriving);
     grown();
     paint(false);
@@ -274,7 +317,7 @@
 
   // Go there and put it in the address, and let the keyboard come along
   function visit(place, keyboard) {
-    if (place === here) return;
+    if (place === here && !climbing) return;
     const last = here;
     history.pushState(null, '', place ? '#' + place.id : location.pathname + location.search);
     go(place);
@@ -292,12 +335,67 @@
   });
   addEventListener('popstate', () => go(placeOf(location.hash)));
 
+  // ---- From limb to limb with a finger ----
+
+  // The limb follows the finger to the side. Let go, and you are on the next one, or it slides back
+  let swipe = null;
+  const nextTo = way => limbs[limbs.indexOf(here) + way];
+
+  stage.addEventListener('pointerdown', e => {
+    if (swipe && e.pointerId !== swipe.id) return slideBack(); // two fingers want something else
+    if (!here || e.pointerType === 'mouse' || !page.classList.contains('still') || climbing) return;
+    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, view: view(), way: 0, speed: 0, last: e };
+  });
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerId !== swipe?.id) return;
+    const way = e.clientX - swipe.x;
+    if (!swipe.way && Math.abs(way) < 10) return;
+    const time = e.timeStamp - swipe.last.timeStamp;
+    if (time > 0) swipe.speed = 0.6 * ((e.clientX - swipe.last.clientX) / time) + 0.4 * swipe.speed;
+    swipe.last = e;
+    swipe.way = nextTo(-Math.sign(way)) ? way : way * 0.25; // it holds back when there is no limb on that side
+    world.style.transform = css({ ...swipe.view, x: swipe.view.x + swipe.way });
+  });
+  stage.addEventListener('pointerup', e => {
+    if (e.pointerId !== swipe?.id) return;
+    const { way, speed } = swipe;
+    const to = nextTo(-Math.sign(way));
+    const enough = Math.abs(way) > stage.clientWidth * 0.22 || (Math.abs(way) > 24 && speed * Math.sign(way) > 0.35);
+    if (!way || !to || !enough) return slideBack();
+    swipe = null;
+    visit(to, false);
+  });
+  stage.addEventListener('pointercancel', e => {
+    if (e.pointerId === swipe?.id) slideBack();
+  });
+
+  function slideBack() {
+    const { view, way } = swipe;
+    swipe = null;
+    world.style.transform = css(view);
+    if (!way || lessMotion.matches) return;
+    const from = css({ ...view, x: view.x + way });
+    flights = [world.animate({ transform: [from, css(view)] }, { duration: 260, easing: 'ease-out' })];
+  }
+
   // ---- Start ----
 
   // On phones the height changes all the time, when the address bar comes and goes, so there it does not count
   const sizesNow = () =>
     [stage.clientWidth, map.wide && innerHeight, !here && foot.offsetHeight, ...limbs.map(limb => limb.offsetHeight)].join();
   let drawnFor;
+
+  // As it is from afar, also when you are at a limb
+  function measureHeading() {
+    const isNew = page.classList.contains('new');
+    page.classList.add('new', 'whole'); // new: nothing starts to fade because of this
+    page.classList.remove('close');
+    heading = foot.offsetHeight;
+    page.classList.toggle('whole', !here);
+    page.classList.toggle('close', !!here);
+    void foot.offsetHeight;
+    page.classList.toggle('new', isNew);
+  }
 
   // Draws again when the window or the font changes, and keeps you as far from the bottom as you were
   function draw() {
@@ -308,26 +406,37 @@
     // Twice if the first time brought a scroll bar, which takes some of the width
     for (let width, n = 0; n < 2 && width !== stage.clientWidth; n++) {
       width = stage.clientWidth;
+      measureHeading();
       mode();
-      map = tree.draw(world, limbs, width, measures => (foot.offsetHeight + 2 * gap()) / afar(measures).k, skyOf);
+      map = tree.draw(world, limbs, width, measures => (heading + 2 * gap()) / afar(measures).k, skyOf);
       mode();
       settle();
     }
     wind?.look(map);
-    painter?.look();
+    painter?.look(map);
     arrive();
     if (here) scrollToY(root.scrollHeight - kept);
     drawnFor = sizesNow();
   }
 
   history.scrollRestoration = 'manual';
-  page.classList.add('climb');
+  page.classList.add('climb', 'new'); // new: everything is in its place at once, and nothing slides there from the plain list
   here = placeOf(location.hash);
   mode();
   draw();
   stand();
 
   if (here) wind?.blow(false);
+
+  // With an address such as #karriere the browser goes to the top of the limb when the page has loaded, but you begin at the bottom
+  if (here) {
+    let touched = false;
+    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => (touched = true), { once: true, passive: true });
+    const again = () => requestAnimationFrame(() => touched || stand());
+    if (document.readyState !== 'complete') addEventListener('load', again, { once: true });
+    again();
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => page.classList.remove('new')));
   if (wind) requestAnimationFrame(frame);
 
   // The first time, it all grows up from the ground (grow.js). It waits for the font, because that may move things,
@@ -336,12 +445,22 @@
     page.classList.add('seed');
     const longEnough = new Promise(done => setTimeout(done, 700));
     const latest = performance.now() + 1500;
+    let before = 0;
+    let steady = 0;
+    let calmBy;
     Promise.race([document.fonts.ready, longEnough]).then(() =>
-      requestAnimationFrame(function start() {
-        if (document.querySelector('nav.moving') && performance.now() < latest) return requestAnimationFrame(start);
+      requestAnimationFrame(function start(now) {
+        // The canvas already paints, although you cannot see it. When that goes smoothly, the phone is ready
+        const sliding = document.querySelector('nav.moving');
+        if (!sliding) calmBy ??= performance.now() + 400;
+        steady = now - before < 40 ? steady + 1 : 0;
+        before = now;
+        const waiting = sliding || (steady < 4 && performance.now() < calmBy);
+        if (waiting && performance.now() < latest) return requestAnimationFrame(start);
         check();
         if (!here) {
           const { k, y, line } = view();
+          page.classList.add('busy');
           growing = tree.grow(world, map, (line - 60 - y) / k, painter.nodeOf);
           painter.draw();
         }

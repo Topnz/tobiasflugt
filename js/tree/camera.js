@@ -32,6 +32,7 @@
   const wind = lessMotion.matches ? null : tree.sway(world);
   const painter = wind && tree.painter(stage, world); // paints it from afar, when you stand still
   let painted = false;
+  let unseen = false; // before it grows there is nothing to see, so nothing is painted. Then the page itself comes sooner
   let whole; // the last view of the whole beanstalk
   // The height of the window. On phones it changes when the address bar comes and goes, so there it is the height from
   // when you came. Else the clouds and the beanstalk would not be where they were when you go back from a limb
@@ -107,7 +108,7 @@
     if (!painter || painted === now) return;
     painted = now;
     wind.paint(now);
-    if (now) {
+    if (now && !unseen) {
       painter.lookAtSigns(map);
       painter.draw();
     }
@@ -135,7 +136,7 @@
     }
     // The wind holds its breath while the camera moves. Then the phone only has to move a picture
     if (page.classList.contains('still') && !beside && !climbing) wind.move(step / 1000);
-    if (painted && scrollY < stage.offsetHeight) painter.draw();
+    if (painted && !unseen && scrollY < stage.offsetHeight) painter.draw();
   }
 
   // Up close you start at the bottom of the limb
@@ -566,6 +567,10 @@
   page.classList.add('climb', 'new'); // new: everything is in its place at once, and nothing slides there from the plain list
   here = placeOf(location.hash);
   mode();
+  if (!here && !lessMotion.matches) {
+    page.classList.add('seed');
+    unseen = true;
+  }
   draw();
   stand();
 
@@ -584,8 +589,7 @@
 
   // The first time, it all grows up from the ground (grow.js). It waits for the font, because that may move things,
   // and for the mark in the menu to slide here (menu.js), because the browser cannot do both smoothly at once
-  if (!here && !lessMotion.matches) {
-    page.classList.add('seed');
+  if (unseen) {
     const longEnough = new Promise(done => setTimeout(done, 700));
     const latest = performance.now() + 2000;
     const grow = () => {
@@ -597,7 +601,10 @@
     let calmBy;
     Promise.race([document.fonts.ready, longEnough]).then(() =>
       requestAnimationFrame(function start(now) {
-        if (here) return page.classList.remove('seed');
+        if (here) {
+          unseen = false;
+          return page.classList.remove('seed');
+        }
         const late = performance.now() > latest;
         if (document.querySelector('nav.moving') && !late) return requestAnimationFrame(start);
 
@@ -605,6 +612,7 @@
         // a moment to get ready, and that moment must not come in the middle of what you see
         if (!calmBy) {
           check();
+          unseen = false;
           painter.lookAtSigns(map); // now the font is here
           rehearsal = grow();
           calmBy = Infinity;

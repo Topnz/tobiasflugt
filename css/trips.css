@@ -26,6 +26,10 @@
   overflow: clip; /* hidden would stop the scroll animation */
   color: #fff;
 }
+/* Phones get a picture with only the middle, since that is all they show */
+.trip picture {
+  display: contents;
+}
 .trip img {
   position: absolute;
   inset: 0;

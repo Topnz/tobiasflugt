@@ -13,24 +13,25 @@
   <link rel="icon" type="image/svg+xml" href="icons/rejser.svg?4">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?13">
-  <link rel="stylesheet" href="css/menu.css?13">
-  <link rel="stylesheet" href="css/footer.css?13">
-  <link rel="stylesheet" href="css/trips.css?13">
-  <link rel="stylesheet" href="css/map.css?13">
-  <link rel="stylesheet" href="css/flight.css?13">
-  <script src="js/english.js?13"></script>
-  <script src="js/language.js?13"></script>
-  <script src="js/menu.js?13"></script>
-  <script src="js/sideways.js?13"></script>
-  <script src="js/swipe.js?13" defer></script>
-  <script src="js/curves.js?13" defer></script>
-  <script src="js/footer-plane.js?13" defer></script>
-  <script src="js/trips/map.js?13" defer></script>
-  <script src="js/trips/route.js?13" defer></script>
-  <script src="js/trips/tab.js?13" defer></script>
-  <script src="js/trips/flight.js?13" defer></script>
-  <script src="js/trips/play.js?13" defer></script>
+  <link rel="stylesheet" href="css/base.css?14">
+  <link rel="stylesheet" href="css/menu.css?14">
+  <link rel="stylesheet" href="css/footer.css?14">
+  <link rel="stylesheet" href="css/trips.css?14">
+  <link rel="stylesheet" href="css/map.css?14">
+  <link rel="stylesheet" href="css/flight.css?14">
+  <script src="js/english.js?14"></script>
+  <script src="js/language.js?14"></script>
+  <script src="js/menu.js?14"></script>
+  <script src="js/sideways.js?14"></script>
+  <script src="js/swipe.js?14" defer></script>
+  <script src="js/ahead.js?14" defer></script>
+  <script src="js/curves.js?14" defer></script>
+  <script src="js/footer-plane.js?14" defer></script>
+  <script src="js/trips/map.js?14" defer></script>
+  <script src="js/trips/route.js?14" defer></script>
+  <script src="js/trips/tab.js?14" defer></script>
+  <script src="js/trips/flight.js?14" defer></script>
+  <script src="js/trips/play.js?14" defer></script>
 </head>
 <body class="trips">
   <header>
@@ -259,7 +260,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/bratislava.webp" srcset="pictures/rejser/bratislava-s.webp 900w, pictures/rejser/bratislava.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Broen med udsigtstårnet over Donau i Bratislava">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/bratislava-m.webp" width="1040" height="1215">
+        <img src="pictures/rejser/bratislava.webp" srcset="pictures/rejser/bratislava-s.webp 900w, pictures/rejser/bratislava.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Broen med udsigtstårnet over Donau i Bratislava">
+      </picture>
       <div class="words">
         <p class="when">Oktober 2026</p>
         <h2>Bratislava</h2>
@@ -271,7 +275,10 @@
       </div>
     </section>
     <section class="trip big">
-      <img src="pictures/rejser/belgien.webp" srcset="pictures/rejser/belgien-s.webp 900w, pictures/rejser/belgien.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1215" alt="Lyskæder over lejrpladsen om aftenen" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/belgien-m.webp" width="1040" height="1215">
+        <img src="pictures/rejser/belgien.webp" srcset="pictures/rejser/belgien-s.webp 900w, pictures/rejser/belgien.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1215" alt="Lyskæder over lejrpladsen om aftenen" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">August 2026</p>
         <h2>Belgien</h2>
@@ -295,7 +302,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/litauen.webp" srcset="pictures/rejser/litauen-s.webp 900w, pictures/rejser/litauen.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1066" alt="Gul og hvid kirke i Litauen" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/litauen-m.webp" width="912" height="1066">
+        <img src="pictures/rejser/litauen.webp" srcset="pictures/rejser/litauen-s.webp 900w, pictures/rejser/litauen.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1066" alt="Gul og hvid kirke i Litauen" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">August 2026</p>
         <h2>Litauen</h2>
@@ -307,7 +317,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/nuuk.webp" srcset="pictures/rejser/nuuk-s.webp 900w, pictures/rejser/nuuk.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1107" alt="Fjorden ved Nuuk med små isflager" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/nuuk-m.webp" width="944" height="1107">
+        <img src="pictures/rejser/nuuk.webp" srcset="pictures/rejser/nuuk-s.webp 900w, pictures/rejser/nuuk.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1107" alt="Fjorden ved Nuuk med små isflager" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Juli 2026</p>
         <h2>Nuuk</h2>
@@ -319,7 +332,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/budapest.webp" srcset="pictures/rejser/budapest-s.webp 900w, pictures/rejser/budapest.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1080" alt="Kædebroen og slottet i Budapest om natten" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/budapest-m.webp" width="928" height="1080">
+        <img src="pictures/rejser/budapest.webp" srcset="pictures/rejser/budapest-s.webp 900w, pictures/rejser/budapest.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1080" alt="Kædebroen og slottet i Budapest om natten" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Juni 2026</p>
         <h2>Budapest</h2>
@@ -331,7 +347,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/vicfalls.webp" srcset="pictures/rejser/vicfalls-s.webp 900w, pictures/rejser/vicfalls.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Regnbue over kløften ved Victoria Falls" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/vicfalls-m.webp" width="1040" height="1215">
+        <img src="pictures/rejser/vicfalls.webp" srcset="pictures/rejser/vicfalls-s.webp 900w, pictures/rejser/vicfalls.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Regnbue over kløften ved Victoria Falls" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Marts 2026</p>
         <h2>Victoria Falls</h2>
@@ -343,7 +362,10 @@
       </div>
     </section>
     <section class="trip big">
-      <img src="pictures/rejser/ilulissat.webp" srcset="pictures/rejser/ilulissat-s.webp 900w, pictures/rejser/ilulissat.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1200" alt="En lille båd foran et stort isbjerg" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/ilulissat-m.webp" width="1024" height="1200">
+        <img src="pictures/rejser/ilulissat.webp" srcset="pictures/rejser/ilulissat-s.webp 900w, pictures/rejser/ilulissat.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1200" alt="En lille båd foran et stort isbjerg" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Februar 2026</p>
         <h2>Ilulissat</h2>
@@ -367,7 +389,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/moldova.webp" srcset="pictures/rejser/moldova-s.webp 900w, pictures/rejser/moldova.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1350" alt="Porten til en gammel fæstning med to grønne kanoner" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/moldova-m.webp" width="1152" height="1350">
+        <img src="pictures/rejser/moldova.webp" srcset="pictures/rejser/moldova-s.webp 900w, pictures/rejser/moldova.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1350" alt="Porten til en gammel fæstning med to grønne kanoner" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Januar 2026</p>
         <h2>Moldova og Transnistrien</h2>
@@ -391,7 +416,10 @@
       </div>
     </section>
     <section class="trip big">
-      <img src="pictures/rejser/ukraine.webp" srcset="pictures/rejser/ukraine-s.webp 900w, pictures/rejser/ukraine.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1350" alt="Ødelagte militærkøretøjer på en plads i Kyiv" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/ukraine-m.webp" width="1152" height="1350">
+        <img src="pictures/rejser/ukraine.webp" srcset="pictures/rejser/ukraine-s.webp 900w, pictures/rejser/ukraine.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1350" alt="Ødelagte militærkøretøjer på en plads i Kyiv" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Juli 2025</p>
         <h2>Ukraine</h2>
@@ -403,7 +431,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/italien.webp" srcset="pictures/rejser/italien-s.webp 900w, pictures/rejser/italien.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1066" alt="Farvede huse ved havnen i Cinque Terre" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/italien-m.webp" width="912" height="1066">
+        <img src="pictures/rejser/italien.webp" srcset="pictures/rejser/italien-s.webp 900w, pictures/rejser/italien.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1066" alt="Farvede huse ved havnen i Cinque Terre" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Maj 2025</p>
         <h2>Italien</h2>
@@ -427,7 +458,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/london.webp" srcset="pictures/rejser/london-s.webp 900w, pictures/rejser/london.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Big Ben og Westminster Bridge i skumringen" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/london-m.webp" width="1040" height="1215">
+        <img src="pictures/rejser/london.webp" srcset="pictures/rejser/london-s.webp 900w, pictures/rejser/london.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Big Ben og Westminster Bridge i skumringen" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Januar 2025</p>
         <h2>London</h2>
@@ -439,7 +473,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/chile.webp" srcset="pictures/rejser/chile-s.webp 900w, pictures/rejser/chile.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1249" alt="Blå sø mellem bjergene i Andes" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/chile-m.webp" width="1072" height="1249">
+        <img src="pictures/rejser/chile.webp" srcset="pictures/rejser/chile-s.webp 900w, pictures/rejser/chile.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1249" alt="Blå sø mellem bjergene i Andes" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Januar 2025</p>
         <h2>Chile</h2>
@@ -451,7 +488,10 @@
       </div>
     </section>
     <section class="trip big">
-      <img src="pictures/rejser/rio.webp" srcset="pictures/rejser/rio-s.webp 900w, pictures/rejser/rio.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1215" alt="Rio de Janeiro set gennem skyerne" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/rio-m.webp" width="1040" height="1215">
+        <img src="pictures/rejser/rio.webp" srcset="pictures/rejser/rio-s.webp 900w, pictures/rejser/rio.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1215" alt="Rio de Janeiro set gennem skyerne" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Nytår 2025</p>
         <h2>Rio de Janeiro</h2>
@@ -463,7 +503,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/marokko.webp" srcset="pictures/rejser/marokko-s.webp 900w, pictures/rejser/marokko.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1350" alt="Ouzoud-vandfaldene i Marokko" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/marokko-m.webp" width="1152" height="1350">
+        <img src="pictures/rejser/marokko.webp" srcset="pictures/rejser/marokko-s.webp 900w, pictures/rejser/marokko.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1350" alt="Ouzoud-vandfaldene i Marokko" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">December 2024</p>
         <h2>Marokko</h2>
@@ -475,7 +518,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/mallorca.webp" srcset="pictures/rejser/mallorca-s.webp 900w, pictures/rejser/mallorca.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1080" alt="Rosevinduet i katedralen i Palma" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/mallorca-m.webp" width="928" height="1080">
+        <img src="pictures/rejser/mallorca.webp" srcset="pictures/rejser/mallorca-s.webp 900w, pictures/rejser/mallorca.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1080" alt="Rosevinduet i katedralen i Palma" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Oktober 2024</p>
         <h2>Mallorca</h2>
@@ -487,7 +533,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/donau.webp" srcset="pictures/rejser/donau-s.webp 900w, pictures/rejser/donau.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1080" alt="Solnedgang over Donau" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/donau-m.webp" width="928" height="1080">
+        <img src="pictures/rejser/donau.webp" srcset="pictures/rejser/donau-s.webp 900w, pictures/rejser/donau.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1080" alt="Solnedgang over Donau" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Oktober 2024</p>
         <h2>Budapest</h2>
@@ -499,7 +548,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/istanbul.webp" srcset="pictures/rejser/istanbul-s.webp 900w, pictures/rejser/istanbul.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1242" alt="Solnedgang ved vandet i Istanbul" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/istanbul-m.webp" width="1056" height="1242">
+        <img src="pictures/rejser/istanbul.webp" srcset="pictures/rejser/istanbul-s.webp 900w, pictures/rejser/istanbul.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1242" alt="Solnedgang ved vandet i Istanbul" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">September 2024</p>
         <h2>Istanbul</h2>
@@ -511,7 +563,10 @@
       </div>
     </section>
     <section class="trip big">
-      <img src="pictures/rejser/sisimiut.webp" srcset="pictures/rejser/sisimiut-s.webp 900w, pictures/rejser/sisimiut.webp 1080w" sizes="max(100vw, 60rem)" width="1080" height="810" alt="Telt ved en sø på Arctic Circle Trail" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/sisimiut-m.webp" width="688" height="810">
+        <img src="pictures/rejser/sisimiut.webp" srcset="pictures/rejser/sisimiut-s.webp 900w, pictures/rejser/sisimiut.webp 1080w" sizes="max(100vw, 60rem)" width="1080" height="810" alt="Telt ved en sø på Arctic Circle Trail" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">August 2024</p>
         <h2>Grønland til fods</h2>
@@ -523,7 +578,10 @@
       </div>
     </section>
     <section class="trip big">
-      <img src="pictures/rejser/malta.webp" srcset="pictures/rejser/malta-s.webp 900w, pictures/rejser/malta.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1282" alt="Fortet ved havnen i Valletta" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/malta-m.webp" width="1104" height="1282">
+        <img src="pictures/rejser/malta.webp" srcset="pictures/rejser/malta-s.webp 900w, pictures/rejser/malta.webp 1800w" sizes="max(100vw, 60rem)" width="1800" height="1282" alt="Fortet ved havnen i Valletta" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">April 2024</p>
         <h2>Malta</h2>
@@ -535,7 +593,10 @@
       </div>
     </section>
     <section class="trip left">
-      <img src="pictures/rejser/island.webp" srcset="pictures/rejser/island-s.webp 900w, pictures/rejser/island.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1350" alt="Udsigt bag vandfaldet Seljalandsfoss" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/island-m.webp" width="1152" height="1350">
+        <img src="pictures/rejser/island.webp" srcset="pictures/rejser/island-s.webp 900w, pictures/rejser/island.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1350" alt="Udsigt bag vandfaldet Seljalandsfoss" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">September 2023</p>
         <h2>Island</h2>
@@ -547,7 +608,10 @@
       </div>
     </section>
     <section class="trip right">
-      <img src="pictures/rejser/krakow.webp" srcset="pictures/rejser/krakow-s.webp 900w, pictures/rejser/krakow.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1148" alt="Rådhustårnet på pladsen i Kraków" loading="lazy">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/krakow-m.webp" width="976" height="1148">
+        <img src="pictures/rejser/krakow.webp" srcset="pictures/rejser/krakow-s.webp 900w, pictures/rejser/krakow.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1148" alt="Rådhustårnet på pladsen i Kraków" loading="lazy">
+      </picture>
       <div class="words">
         <p class="when">Juli 2023</p>
         <h2>Kraków</h2>

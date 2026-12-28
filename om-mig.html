@@ -13,11 +13,11 @@
   <link rel="icon" type="image/svg+xml" href="icons/om-mig.svg?2">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?13">
-  <link rel="stylesheet" href="css/menu.css?13">
-  <link rel="stylesheet" href="css/footer.css?13">
-  <link rel="stylesheet" href="css/tree.css?13">
-  <link rel="stylesheet" href="css/climb.css?13">
+  <link rel="stylesheet" href="css/base.css?14">
+  <link rel="stylesheet" href="css/menu.css?14">
+  <link rel="stylesheet" href="css/footer.css?14">
+  <link rel="stylesheet" href="css/tree.css?14">
+  <link rel="stylesheet" href="css/climb.css?14">
   <link rel="expect" href="#ready" blocking="render">
   <!-- Not every browser waits for the scripts before it shows the page, and then the plain list must not be seen first.
        It is written here, so it always comes with the page. If the scripts never come, the list does -->
@@ -27,13 +27,14 @@
     .js main:not(.climb), .js main:not(.climb) + footer { visibility: hidden; animation: anyway 0s 4s forwards }
     @keyframes anyway { to { visibility: visible; height: auto } }
   </style>
-  <script src="js/english.js?13"></script>
-  <script src="js/language.js?13"></script>
-  <script src="js/menu.js?13"></script>
-  <script src="js/sideways.js?13"></script>
-  <script src="js/swipe.js?13" defer></script>
-  <script src="js/curves.js?13" defer></script>
-  <script src="js/footer-plane.js?13" defer></script>
+  <script src="js/english.js?14"></script>
+  <script src="js/language.js?14"></script>
+  <script src="js/menu.js?14"></script>
+  <script src="js/sideways.js?14"></script>
+  <script src="js/swipe.js?14" defer></script>
+  <script src="js/ahead.js?14" defer></script>
+  <script src="js/curves.js?14" defer></script>
+  <script src="js/footer-plane.js?14" defer></script>
 </head>
 <body class="forest">
   <header>
@@ -219,11 +220,11 @@
     </div>
   </footer>
   <script id="translated">translate()</script>
-  <script src="js/tree/draw.js?13"></script>
-  <script src="js/tree/paint.js?13"></script>
-  <script src="js/tree/grow.js?13"></script>
-  <script src="js/tree/sway.js?13"></script>
-  <script src="js/tree/camera.js?13"></script>
+  <script src="js/tree/draw.js?14"></script>
+  <script src="js/tree/paint.js?14"></script>
+  <script src="js/tree/grow.js?14"></script>
+  <script src="js/tree/sway.js?14"></script>
+  <script src="js/tree/camera.js?14"></script>
   <i id="ready" hidden></i>
 </body>
 </html>

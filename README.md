@@ -37,6 +37,7 @@ js/
   english.js      all the texts in English
   menu.js         slides the white mark from the page you came from
   sideways.js     is a finger on its way to the side, or up and down?
+  ahead.js        fetches the other pages while you look at this one
   swipe.js        a finger to the side goes to the next page in the menu
   curves.js       the curves and loops both planes fly in
   footer-plane.js the plane in the footer
@@ -56,7 +57,7 @@ js/
 
 fonts/            Schibsted Grotesk and its licence
 icons/            the icon in the browser tab, one for each page
-pictures/         photos. steder/ is the front page, rejser/ is the trips
+pictures/         photos. steder/ is the front page, rejser/ is the trips. `-m` is the middle of a trip photo at full height, for phones, and `-s`, `-800` and `-1024` are smaller sizes
 ```
 
 ## Run it

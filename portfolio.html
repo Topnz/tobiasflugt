@@ -13,18 +13,19 @@
   <link rel="icon" type="image/svg+xml" href="icons/projekter.svg?2">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?13">
-  <link rel="stylesheet" href="css/menu.css?13">
-  <link rel="stylesheet" href="css/footer.css?13">
-  <link rel="stylesheet" href="css/projects.css?13">
-  <link rel="stylesheet" href="css/stickers.css?13">
-  <script src="js/english.js?13"></script>
-  <script src="js/language.js?13"></script>
-  <script src="js/menu.js?13"></script>
-  <script src="js/sideways.js?13"></script>
-  <script src="js/swipe.js?13" defer></script>
-  <script src="js/curves.js?13" defer></script>
-  <script src="js/footer-plane.js?13" defer></script>
+  <link rel="stylesheet" href="css/base.css?14">
+  <link rel="stylesheet" href="css/menu.css?14">
+  <link rel="stylesheet" href="css/footer.css?14">
+  <link rel="stylesheet" href="css/projects.css?14">
+  <link rel="stylesheet" href="css/stickers.css?14">
+  <script src="js/english.js?14"></script>
+  <script src="js/language.js?14"></script>
+  <script src="js/menu.js?14"></script>
+  <script src="js/sideways.js?14"></script>
+  <script src="js/swipe.js?14" defer></script>
+  <script src="js/ahead.js?14" defer></script>
+  <script src="js/curves.js?14" defer></script>
+  <script src="js/footer-plane.js?14" defer></script>
 </head>
 <body class="wide">
   <header>
@@ -40,7 +41,7 @@
     <h1 class="hidden">Projekter</h1>
     <div class="grid">
       <article class="card maerker">
-        <a class="photo" href="https://xn--mrkeriet-j0a.dk/" tabindex="-1" aria-hidden="true"><img src="pictures/maerker.webp" width="1200" height="800" alt="En bunke broderede stofmærker i mange farver og former"><svg class="sticker patch" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57"/><circle class="stitch" cx="60" cy="60" r="50"/><text x="60" y="63">30.000</text><text class="small" x="60" y="80">mærker solgt</text></svg></a>
+        <a class="photo" href="https://xn--mrkeriet-j0a.dk/" tabindex="-1" aria-hidden="true"><img src="pictures/maerker.webp" srcset="pictures/maerker-800.webp 800w, pictures/maerker-1024.webp 1024w, pictures/maerker.webp 1200w" sizes="(min-width: 44rem) 43vw, 87vw" fetchpriority="high" width="1200" height="800" alt="En bunke broderede stofmærker i mange farver og former"><svg class="sticker patch" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57"/><circle class="stitch" cx="60" cy="60" r="50"/><text x="60" y="63">30.000</text><text class="small" x="60" y="80">mærker solgt</text></svg></a>
         <h2>Mærkeriet</h2>
         <p class="meta">Min egen virksomhed, siden 2022</p>
         <p>Som tiårig fik jeg mit første mærke i FDF. Nu har jeg solgt over 30.000 af dem.</p>
@@ -48,7 +49,7 @@
         <p><a href="https://xn--mrkeriet-j0a.dk/">mærkeriet.dk</a></p>
       </article>
       <article class="card stopscrolling">
-        <a class="photo" href="https://stopscrolling.eu/dk/" tabindex="-1" aria-hidden="true"><img src="pictures/stopscrolling.webp" width="1200" height="800" alt="Forsiden på StopScrolling med teksten Gratis at låse, dyrt at fortryde"><svg class="sticker lock" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57"/><path class="shackle" d="M44 58V44a16 16 0 0 1 32 0V76"/><rect x="36" y="56" width="48" height="36" rx="7"/><path class="hole" d="M60 70v8"/></svg></a>
+        <a class="photo" href="https://stopscrolling.eu/dk/" tabindex="-1" aria-hidden="true"><img src="pictures/stopscrolling.webp" srcset="pictures/stopscrolling-800.webp 800w, pictures/stopscrolling-1024.webp 1024w, pictures/stopscrolling.webp 1200w" sizes="(min-width: 44rem) 43vw, 87vw" width="1200" height="800" alt="Forsiden på StopScrolling med teksten Gratis at låse, dyrt at fortryde"><svg class="sticker lock" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57"/><path class="shackle" d="M44 58V44a16 16 0 0 1 32 0V76"/><rect x="36" y="56" width="48" height="36" rx="7"/><path class="hole" d="M60 70v8"/></svg></a>
         <h2>StopScrolling</h2>
         <p class="meta">Android-app i Kotlin</p>
         <p>Låser Instagram, TikTok og hvad man ellers falder i. Den er gratis, medmindre man giver op før tid.</p>
@@ -56,14 +57,14 @@
         <p><a href="https://stopscrolling.eu/dk/">stopscrolling.eu</a></p>
       </article>
       <article class="card crowdcontrol">
-        <a class="photo" href="https://github.com/Topnz/CrowdControl" tabindex="-1" aria-hidden="true"><img src="pictures/crowdcontrol.webp" width="1200" height="800" alt="Kort med antal mennesker i hver zone på en festival, og telefonen, hvor deltagerne deler deres position"><div class="sticker crowd"><b>Teltet</b><span></span><i></i></div></a>
+        <a class="photo" href="https://github.com/Topnz/CrowdControl" tabindex="-1" aria-hidden="true"><img src="pictures/crowdcontrol.webp" srcset="pictures/crowdcontrol-800.webp 800w, pictures/crowdcontrol-1024.webp 1024w, pictures/crowdcontrol.webp 1200w" sizes="(min-width: 44rem) 43vw, 87vw" loading="lazy" width="1200" height="800" alt="Kort med antal mennesker i hver zone på en festival, og telefonen, hvor deltagerne deler deres position"><div class="sticker crowd"><b>Teltet</b><span></span><i></i></div></a>
         <h2>CrowdControl</h2>
         <p class="meta">Gruppeprojekt i Java og C#</p>
         <p>Et kort, der viser, hvor folk er på en festival, og siger til, når der er ved at være fyldt.</p>
         <p><a href="https://github.com/Topnz/CrowdControl">Se koden</a></p>
       </article>
       <article class="card postalprint">
-        <a class="photo" href="https://github.com/Topnz/PostalPrint" tabindex="-1" aria-hidden="true"><img src="pictures/postalprint.webp" width="1200" height="800" alt="Vindue med en adresseformular og et eksempel på den færdige etiket"><div class="sticker post"><div><b>Test Testesen</b><br>Fiktivvej 12, 2. tv<br>8700 Horsens</div></div></a>
+        <a class="photo" href="https://github.com/Topnz/PostalPrint" tabindex="-1" aria-hidden="true"><img src="pictures/postalprint.webp" srcset="pictures/postalprint-800.webp 800w, pictures/postalprint-1024.webp 1024w, pictures/postalprint.webp 1200w" sizes="(min-width: 44rem) 43vw, 87vw" loading="lazy" width="1200" height="800" alt="Vindue med en adresseformular og et eksempel på den færdige etiket"><div class="sticker post"><div><b>Test Testesen</b><br>Fiktivvej 12, 2. tv<br>8700 Horsens</div></div></a>
         <h2>PostalPrint</h2>
         <p class="meta">Windows-program i Python</p>
         <p>Jeg sender omkring 300 breve om året og gad ikke skrive adresserne i hånden mere. Nu taster jeg dem ind, og så kommer der en etiket ud.</p>

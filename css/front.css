@@ -29,7 +29,9 @@
 
 /* Danish or English: in the corner, but on phones beside the links at the bottom. All of it is one button */
 .languages {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* the same width, so the mark fits both */
   padding: 0.2rem;
   border: 0;
   border-radius: 99px;
@@ -50,26 +52,43 @@ header .languages {
   background: rgb(255 255 255 / 0.12);
 }
 .languages span {
+  position: relative;
   min-width: 2.2rem;
   padding: 0.3rem 0.45rem;
   border-radius: 99px;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: color 0.42s;
 }
 .languages:hover span:not(.chosen) {
   background: rgb(255 255 255 / 0.16);
 }
 .languages .chosen {
-  background: var(--pick);
   color: var(--ink);
+}
+
+/* The white mark slides between them, like the one in the menu */
+.languages::before {
+  content: "";
+  position: absolute;
+  inset: 0.2rem 50% 0.2rem 0.2rem;
+  border-radius: 99px;
+  background: var(--pick);
+  transition: transform 0.42s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+.languages:has(.chosen:last-child)::before {
+  transform: translateX(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .languages span,
+  .languages::before {
+    transition: none;
+  }
 }
 .front .links {
   align-items: center;
 }
 @media (min-width: 40rem) {
   header .languages:not([hidden]) {
-    display: flex;
+    display: grid;
     position: absolute;
     top: clamp(0.75rem, 2vw, 1.25rem);
     right: clamp(0.75rem, 2vw, 1.25rem);

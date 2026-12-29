@@ -48,10 +48,6 @@
   position: relative;
   z-index: 1;
 }
-/* A trip without a photo */
-.plain {
-  background: linear-gradient(#1b7f9c, #0c3f63);
-}
 
 .words {
   max-width: 32rem;

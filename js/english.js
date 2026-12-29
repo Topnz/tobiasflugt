@@ -177,6 +177,8 @@ const english = {
     'Glaciers, a black beach, hot springs and a waterfall you can walk behind.',
   'Den store plads i den gamle by og en hel kirke hugget ud i en saltmine.':
     'The great square in the old town and a whole church carved out of a salt mine.',
+  'Tre i jakkesæt foran det store COP31-skilt ved indgangen':
+    'Three in suits in front of the big COP31 sign at the entrance',
   'Broen med udsigtstårnet over Donau i Bratislava':
     'The bridge with the observation tower over the Danube in Bratislava',
   'Lyskæder over lejrpladsen om aftenen': 'Strings of lights above the camp in the evening',

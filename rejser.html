@@ -13,25 +13,25 @@
   <link rel="icon" type="image/svg+xml" href="icons/rejser.svg?4">
   <link rel="apple-touch-icon" href="pictures/favicon.png?4">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?16">
-  <link rel="stylesheet" href="css/menu.css?16">
-  <link rel="stylesheet" href="css/footer.css?16">
-  <link rel="stylesheet" href="css/trips.css?16">
-  <link rel="stylesheet" href="css/map.css?16">
-  <link rel="stylesheet" href="css/flight.css?16">
-  <script src="js/english.js?16"></script>
-  <script src="js/language.js?16"></script>
-  <script src="js/menu.js?16"></script>
-  <script src="js/finger.js?16"></script>
-  <script src="js/swipe.js?16" defer></script>
-  <script src="js/ahead.js?16" defer></script>
-  <script src="js/curves.js?16" defer></script>
-  <script src="js/footer-plane.js?16" defer></script>
-  <script src="js/trips/map.js?16" defer></script>
-  <script src="js/trips/route.js?16" defer></script>
-  <script src="js/trips/tab.js?16" defer></script>
-  <script src="js/trips/flight.js?16" defer></script>
-  <script src="js/trips/play.js?16" defer></script>
+  <link rel="stylesheet" href="css/base.css?17">
+  <link rel="stylesheet" href="css/menu.css?17">
+  <link rel="stylesheet" href="css/footer.css?17">
+  <link rel="stylesheet" href="css/trips.css?17">
+  <link rel="stylesheet" href="css/map.css?17">
+  <link rel="stylesheet" href="css/flight.css?17">
+  <script src="js/english.js?17"></script>
+  <script src="js/language.js?17"></script>
+  <script src="js/menu.js?17"></script>
+  <script src="js/finger.js?17"></script>
+  <script src="js/swipe.js?17" defer></script>
+  <script src="js/ahead.js?17" defer></script>
+  <script src="js/curves.js?17" defer></script>
+  <script src="js/footer-plane.js?17" defer></script>
+  <script src="js/trips/map.js?17" defer></script>
+  <script src="js/trips/route.js?17" defer></script>
+  <script src="js/trips/tab.js?17" defer></script>
+  <script src="js/trips/flight.js?17" defer></script>
+  <script src="js/trips/play.js?17" defer></script>
 </head>
 <body class="trips">
   <header>
@@ -248,7 +248,11 @@
       <p>41 lande og områder indtil videre</p>
     </section>
     <!-- The trips, newest first -->
-    <section class="trip left plain">
+    <section class="trip left">
+      <picture>
+        <source media="(max-width: 27.5rem)" srcset="pictures/rejser/antalya-m.webp" width="1040" height="1215">
+        <img src="pictures/rejser/antalya.webp" srcset="pictures/rejser/antalya-s.webp 900w, pictures/rejser/antalya.webp 1800w" sizes="(min-width: 60rem) max(50vw, 45rem), max(100vw, 45rem)" width="1800" height="1215" alt="Tre i jakkesæt foran det store COP31-skilt ved indgangen">
+      </picture>
       <div class="words">
         <p class="when">November 2026</p>
         <h2>Antalya</h2>

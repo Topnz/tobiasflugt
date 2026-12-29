@@ -1,5 +1,7 @@
 // Shows the name of the country under the mouse, or the one you tap.
-// On phones the map is small, so there you can pinch it, drag it and tap twice, and two buttons show the world or Europe.
+// On phones the map is small, so there you can pinch it, drag it and tap twice. On computers a click on a country flies to it,
+// and when it is close the mouse can drag it. A click on the sea, on the same country again, or Esc flies out again.
+// Two buttons show the world or Europe.
 
 {
   const map = document.querySelector('.map');
@@ -46,18 +48,34 @@
     label.style.top = e.clientY - box.top + 'px';
   }
 
-  // ---- Moving the map, on phones ----
+  // ---- Moving the map ----
 
   const svg = map.querySelector('svg');
   const world = map.querySelector('#world');
   const phone = matchMedia('(max-width: 43.99rem)');
   const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const all = svg.getAttribute('viewBox');
-  // What you see: the corner, and how wide it is. The height is two thirds of the width
-  const views = { Verden: { x: 170, y: -105, wide: 2230 }, Europa: { x: 1050, y: 148, wide: 455 } };
+  // What you see is a corner and a width. Phones show a map two thirds as high as it is wide, computers the whole map as it is drawn.
+  // edges: how far the map may go to the left, up, to the right and down. border: how thick the borders are when all is seen
+  const shapes = {
+    phone: {
+      high: 2 / 3,
+      edges: [170, 20, 2400, 1257],
+      border: 1.6,
+      views: { Verden: { x: 170, y: -105, wide: 2230 }, Europa: { x: 1050, y: 148, wide: 455 } },
+    },
+    computer: {
+      high: 1211 / 2372,
+      edges: [89, 34, 2461, 1245],
+      border: 1.2,
+      views: { Verden: { x: 89, y: 34, wide: 2372 }, Europa: { x: 967, y: 142, wide: 620 } },
+    },
+  };
+  let shape = shapes.phone;
+  let views = shape.views;
   const CLOSEST = 130;
   let now = views.Verden;
   let gliding = 0; // the next step of a movement, or 0
+  let near; // on computers, the country flown to
 
   const buttons = document.createElement('div');
   buttons.className = 'views-of-map';
@@ -69,6 +87,7 @@
     button.dataset.view = name;
     button.textContent = say(name);
     button.addEventListener('click', () => {
+      near = null;
       press(name);
       fly(views[name]);
     });
@@ -82,19 +101,37 @@
 
   // Never so far out or to the side that the map leaves the window
   function inside({ x, y, wide }) {
+    const [left, up, right, down] = shape.edges;
     wide = Math.min(Math.max(wide, CLOSEST), views.Verden.wide);
-    const high = (wide * 2) / 3;
+    const high = wide * shape.high;
     const within = (value, low, top) => (low > top ? (low + top) / 2 : Math.min(Math.max(value, low), top));
-    return { x: within(x, 170, 2400 - wide), y: within(y, 20, 1257 - high), wide };
+    return { x: within(x, left, right - wide), y: within(y, up, down - high), wide };
   }
+
+  const whole = () => now.wide > views.Verden.wide * 0.98;
 
   function place(view) {
     now = view;
     const { x, y, wide } = view;
-    svg.setAttribute('viewBox', [x, y, wide, (wide * 2) / 3].join(' '));
-    world.style.strokeWidth = 0.7 * (wide / 455) ** 0.52; // thinner borders when it is close
+    svg.setAttribute('viewBox', [x, y, wide, wide * shape.high].join(' '));
+    world.style.strokeWidth = shape.border * (wide / views.Verden.wide) ** 0.52; // thinner borders when it is close
+    map.classList.toggle('close', !whole());
     // Seen as a whole, a finger on the map scrolls the page. Closer, it moves the map
-    svg.style.touchAction = wide > 2200 ? 'pan-y' : 'none';
+    if (phone.matches) svg.style.touchAction = whole() ? 'pan-y' : 'none';
+  }
+
+  // On computers: fly to a country, so it fills about half of what you see
+  function flyTo(land) {
+    const box = land.shape.getBBox();
+    const wide = Math.max(box.width * 2.2, (box.height * 2.2) / shape.high, 160);
+    near = land.shape;
+    press('');
+    fly(inside({ x: box.x + box.width / 2 - wide / 2, y: box.y + box.height / 2 - (wide * shape.high) / 2, wide }));
+  }
+  function flyOut() {
+    near = null;
+    press('Verden');
+    fly(views.Verden);
   }
 
   function hideName() {
@@ -107,7 +144,7 @@
     hideName();
     cancelAnimationFrame(gliding);
     const from = now;
-    if (lessMotion.matches || from.wide === to.wide) return place(to);
+    if (lessMotion.matches || (from.wide === to.wide && from.x === to.x && from.y === to.y)) return place(to);
 
     let part = 0;
     let last = performance.now();
@@ -117,7 +154,7 @@
       if (part === 1) return place(to);
       const e = part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2;
       const wide = from.wide * (to.wide / from.wide) ** e; // the same speed all the way in
-      const far = (wide - from.wide) / (to.wide - from.wide);
+      const far = from.wide === to.wide ? e : (wide - from.wide) / (to.wide - from.wide); // the same width: only to the side
       place({ x: from.x + (to.x - from.x) * far, y: from.y + (to.y - from.y) * far, wide });
       gliding = requestAnimationFrame(step);
     });
@@ -143,7 +180,7 @@
   function take() {
     if (!fingers.size) return;
     const { u, v, apart } = hold();
-    grip = { x: now.x + u * now.wide, y: now.y + (v * now.wide * 2) / 3, wide: now.wide, apart };
+    grip = { x: now.x + u * now.wide, y: now.y + v * now.wide * shape.high, wide: now.wide, apart };
   }
 
   // The place that was taken stays under the fingers
@@ -153,12 +190,12 @@
     const { u, v, apart } = hold();
     const wide = fingers.size > 1 && grip.apart ? (grip.wide * grip.apart) / Math.max(apart, 1) : grip.wide;
     const { wide: real } = inside({ x: 0, y: 0, wide });
-    place(inside({ x: grip.x - u * real, y: grip.y - (v * real * 2) / 3, wide: real }));
-    press(now.wide > 2200 ? 'Verden' : '');
+    place(inside({ x: grip.x - u * real, y: grip.y - v * real * shape.high, wide: real }));
+    press(whole() ? 'Verden' : '');
   }
 
   svg.addEventListener('pointerdown', e => {
-    if (!phone.matches || fingers.size > 1) return;
+    if (fingers.size > 1 || e.button > 0) return;
     cancelAnimationFrame(gliding);
     gliding = 0;
     if (!fingers.size) moved = false;
@@ -172,6 +209,7 @@
     finger.x = e.clientX;
     finger.y = e.clientY;
     if (!moved && fingers.size < 2 && Math.hypot(e.clientX - finger.from[0], e.clientY - finger.from[1]) < 8) return;
+    if (!phone.matches && whole()) return; // on computers the whole map stays where it is
     if (!moved) take();
     moved = true;
     hideName();
@@ -182,23 +220,31 @@
     take();
     if (moved || fingers.size) return;
 
-    // Two taps at the same place: closer, or all the way out again
+    // Computers: a click on a country flies to it. On the sea, or on the same country again, all the way out
+    if (!phone.matches) {
+      const land = landAt(e);
+      if (land && land.shape !== near) return flyTo(land);
+      if (!whole()) flyOut();
+      return;
+    }
+
+    // Phones: two taps at the same place: closer, or all the way out again
     const twice = e.timeStamp - lastTap.time < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30;
     lastTap = { time: twice ? 0 : e.timeStamp, x: e.clientX, y: e.clientY };
     if (!twice) return show(e);
-    if (now.wide <= CLOSEST * 1.1) {
-      press('Verden');
-      return fly(views.Verden);
-    }
+    if (now.wide <= CLOSEST * 1.1) return flyOut();
     const box = svg.getBoundingClientRect();
     const [u, v] = [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height];
     const wide = Math.max(now.wide / 2.4, CLOSEST);
     press('');
-    fly(inside({ x: now.x + u * (now.wide - wide), y: now.y + (v * (now.wide - wide) * 2) / 3, wide }));
+    fly(inside({ x: now.x + u * (now.wide - wide), y: now.y + v * (now.wide - wide) * shape.high, wide }));
   });
   svg.addEventListener('pointercancel', e => {
     fingers.delete(e.pointerId);
     take();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !whole()) flyOut();
   });
 
   function fit() {
@@ -206,18 +252,20 @@
     fingers.clear();
     hideName();
     press('Verden');
-    if (phone.matches) return place(views.Verden);
-    svg.setAttribute('viewBox', all);
-    svg.style.touchAction = '';
-    world.style.strokeWidth = '';
+    shape = phone.matches ? shapes.phone : shapes.computer;
+    views = shape.views;
+    near = null;
+    place(views.Verden);
+    if (!phone.matches) svg.style.touchAction = '';
   }
   phone.addEventListener('change', fit);
   fit();
 
   // ---- The names ----
 
-  // A finger must let go first, because it may be on its way to move the map
+  // A finger must let go first, because it may be on its way to move the map. Nor while the mouse drags it
   const showNow = e => {
+    if (moved && fingers.size) return;
     if (!phone.matches || (e.pointerType === 'mouse' && !fingers.size)) show(e);
   };
   map.addEventListener('pointermove', showNow);

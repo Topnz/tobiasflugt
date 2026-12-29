@@ -151,8 +151,8 @@ const english = {
     'Snow, Soviet monuments and a country that no UN member recognises.',
   'Op midt om natten for at se solen stå op over bjergene. Bagefter Tbilisi med gamle kirker og frugtmarkeder.':
     'Up in the middle of the night to see the sun rise over the mountains. Then Tbilisi, with old churches and fruit markets.',
-  'Jeg var med på lejr i skoven. Inde i Kyiv stod de ødelagte kampvogne midt på pladsen.':
-    'I joined a camp in the forest. In Kyiv, the destroyed tanks stood in the middle of the square.',
+  'Lejr ved Kyiv, midt under krigen. Inde i byen stod de ødelagte kampvogne på Fredspladsen.':
+    'A camp near Kyiv, in the middle of the war. In the city, the destroyed tanks stood on the Peace Square.',
   'Colosseum, Firenze, Pisa og Lucca. Til sidst de farvede huse ved havet.':
     'The Colosseum, Florence, Pisa and Lucca. At the end, the colourful houses by the sea.',
   'Helt op i kuplen på Peterskirken og rundt i museerne.':

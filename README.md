@@ -28,7 +28,7 @@ css/
   stickers.css    the animated sticker on each project
   tree.css        the three limbs as a plain list, and how each thing on them looks
   climb.css       the beanstalk, from afar and up close
-  trips.css       the trips and their drawings
+  trips.css       the trips, their photos and their drawings
   map.css         the map
   flight.css      the plane and the play button
 
@@ -49,11 +49,12 @@ js/
     sway.js       the wind
     camera.js     flies to a limb and back
   trips/
-    map.js        shows the name of the country you point at
+    map.js        shows the name of the country you point at, and flies closer: a click on a computer, a pinch or two taps on a phone
     route.js      plans the plane's route
     flight.js     moves the plane while you scroll
     tab.js        turns the plane in the browser tab
     play.js       the button that plays the whole trip
+    photos.js     fades in the other photos of a trip, now and then, while it is on the screen
 
 fonts/            Schibsted Grotesk and its licence
 icons/            the icon in the browser tab, one for each page
@@ -78,6 +79,7 @@ The pages also open straight from the disk, but then the name on the front page 
 - **A new view on the front page** needs three pictures in `pictures/steder/`: the photo, a small one (`-lille`) and the shape of the ridge (`-kant`). Then add a place in `views.css` and a button in `index.html`.
 - **After a change in `css/` or `js/`**, raise the number after `?` for the files in all four pages. Browsers keep files for ten minutes, and must not mix old and new ones.
 - **A new trip** is a new `<section class="trip">` in `rejser.html`. The plane finds its own way there.
+- **More photos of a trip** are `name-2.webp`, `name-3.webp` and so on beside its first photo `name.webp`, each with a `-s` and a `-m` like it: 1440×1080, 900×675 and 720×1215 (a big trip: 1800×1100 and 900×550). `data-more` on the trip says how many there are. Choose photos without people close up.
 
 Everything pushed to `main` is published by GitHub Pages.
 
